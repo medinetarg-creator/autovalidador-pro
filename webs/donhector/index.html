@@ -198,6 +198,9 @@ section{padding:74px 0}
   border:1px solid #ffffff40;background:#000000a8;color:#f7f2e7;border-radius:999px;
   min-height:44px;padding:0 20px;font:inherit;font-size:13.5px;cursor:pointer;backdrop-filter:blur(4px)}
 .catering .marco .play:hover{border-color:var(--oro);color:var(--oro)}
+.plato.adic{margin-top:10px;border-top:1px dashed var(--linea-2);padding-top:12px}
+.plato.adic .n{color:var(--oro)}
+.plato.adic .d{color:var(--crema-2)}
 .modelos-fig{margin:28px 0 0}
 .modelos{display:block;padding:0;border:1px solid var(--linea-2);border-radius:14px;overflow:hidden;
   background:#f7f2e7;width:100%;max-width:340px;cursor:zoom-in}
@@ -402,10 +405,10 @@ footer a:hover{color:var(--oro)}
         </svg>
         <div>
           <span class="n">El Buffet de Don Héctor</span>
-          <span class="s">Pizzería de barrio · Temperley y Lomas de Zamora</span>
+          <span class="s">Temperley y Lomas de Zamora</span>
         </div>
       </div>
-      <h1 class="rev" style="--d:80ms">Pizza al molde<span class="oro">desde 2017</span></h1>
+      <h1 class="rev" style="--d:80ms">La mejor pizza<span class="oro">desde 2017</span></h1>
       <p class="lema rev" style="--d:160ms">La de siempre, la que se corta y se estira. <em>La mesa está puesta.</em></p>
       <div class="acciones rev" style="--d:240ms">
         <a class="btn pri" href="#carta">Ver la carta</a>
@@ -604,7 +607,7 @@ const CARTA = [
     ["Milanesa simple al plato",18000,"Con papas fritas"],
   ]},
   {id:"pizzas", titulo:"Pizzas", ancho:true, foto:"sec-pizzas.jpg",
-   nota:"Al molde o a la piedra. Doble muzza adicional: $3.000", items:[
+   nota:"Al molde o a la piedra, como la pidas", items:[
     ["Muzzarella",14500],["Cebolla",7800],["Fugazzeta rellena",25000],["Cebolla con muzza",16000],
     ["Jamón",17000],["Jamón y morrón",18000],["Primavera",19700],["Jamón, morrón y huevo",21000],
     ["Palmitos y jamón",20500],["Roquefort",18000],["Jamón crudo y rúcula",21000],["Provolone",18500],
@@ -612,6 +615,7 @@ const CARTA = [
     ["Calabresa con jamón",20500],["Capresse",17500],["Huevo duro o frito",14500],["Ananá",18200],
     ["Anchoas",11900],["Palmitos",18500],["Palmitos, roque y huevo",20000],["Cheddar y panceta",20000],
     ["A la cancha",8500],
+    ["Muzza adicional",3000,"Doble muzza en cualquier pizza",true],
   ]},
   {id:"empanadas", titulo:"Empanadas", ancho:true, foto:"p-empanadas.jpg", nota:"Fritas o al horno",
    precios:[["Unidad",2800],["Media docena",16800],["Docena",33600]],
@@ -671,7 +675,7 @@ function mirar(){
 
 CARTA.forEach(g => {
   if (g.items) g.items = g.items.map(it =>
-    Array.isArray(it) ? {id:g.id+"-"+slug(it[0]), n:it[0], v:it[1], d:it[2]||""} : it);
+    Array.isArray(it) ? {id:g.id+"-"+slug(it[0]), n:it[0], v:it[1], d:it[2]||"", extra:!!it[3]} : it);
 });
 
 function pintarPromos(){ $("promos-lista").innerHTML = PROMOS.map((p,i) => {
@@ -694,7 +698,7 @@ function icono(g){
   return '<img class="ico' + (g.trans ? " trans" : "") + '" src="assets/' + g.foto + '?v=2" alt="" loading="lazy">';
 }
 function filas(items){
-  return items.map(it => '<div class="plato" data-id="' + it.id + '">' +
+  return items.map(it => '<div class="plato' + (it.extra ? " adic" : "") + '" data-id="' + it.id + '">' +
     '<div class="txt"><span class="n">' + it.n + '</span>' + (it.d ? '<span class="d">' + it.d + '</span>' : "") + '</div>' +
     '<span class="linea"></span>' +
     '<span class="v">' + plata(it.v) + '</span>' +
