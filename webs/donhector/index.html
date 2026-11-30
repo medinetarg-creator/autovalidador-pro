@@ -61,7 +61,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .btn.sec:hover{border-color:var(--oro);color:var(--oro);transform:translateY(-2px)}
 .btn:active{transform:translateY(0) scale(.985)}
 .btn[disabled]{opacity:.45;pointer-events:none}
-.carrito-btn{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;
+.carrito-btn{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;white-space:nowrap;
   padding:0 16px;border-radius:999px;border:1px solid var(--linea-2);font-size:13.5px}
 .carrito-btn:hover{border-color:var(--oro);color:var(--oro)}
 .carrito-btn .badge{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;border-radius:999px;
@@ -183,10 +183,34 @@ section{padding:74px 0}
 /* catering */
 .catering{background:linear-gradient(160deg,#151517,#0d0d0f 62%);border:1px solid var(--linea);
   border-radius:var(--r);padding:44px}
+.catering{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:38px;align-items:center}
+.catering .cat-videos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:560px}
+@media (max-width:900px){
+  .catering{grid-template-columns:1fr;gap:26px}
+  .catering .cat-videos{max-width:100%}
+}
+.catering .vid{margin:0}
+.catering .marco{position:relative;aspect-ratio:9/16;border-radius:14px;overflow:hidden;
+  border:1px solid var(--linea-2);background:#000}
+.catering .marco video{width:100%;height:100%;object-fit:cover;display:block}
+.catering .vid figcaption{margin-top:10px;font-size:13px;color:var(--crema-2)}
+.modelos-fig{margin:28px 0 0}
+.modelos{display:block;padding:0;border:1px solid var(--linea-2);border-radius:14px;overflow:hidden;
+  background:#f7f2e7;width:100%;max-width:340px;cursor:zoom-in}
+.modelos img{display:block;width:100%;height:auto}
+.modelos-fig figcaption{margin-top:12px;font-size:13.5px;color:var(--crema-2);max-width:340px;line-height:1.55}
+/* la lamina en grande */
+.luz{position:fixed;inset:0;z-index:200;background:#000000f2;display:grid;place-items:center;
+  padding:24px;gap:14px;overflow:auto}
+.luz[hidden]{display:none}
+.luz img{max-width:min(720px,92vw);max-height:82vh;width:auto;height:auto;border-radius:10px;background:#f7f2e7}
+.luz button{border:1px solid #ffffff45;background:#00000080;color:#f7f2e7;border-radius:999px;
+  min-height:44px;padding:0 22px;font:inherit;font-size:14px;cursor:pointer}
+.luz button:hover{border-color:var(--oro);color:var(--oro)}
 .catering .pasos{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin:32px 0 0;padding:0;
   list-style:none}
 .catering .pasos li{border-top:1px solid var(--linea-2);padding-top:16px}
-.catering .pasos b{display:block;font:400 34px/1 var(--display);color:var(--oro);letter-spacing:.06em}
+.catering .pasos .n{display:block;font:400 34px/1 var(--display);color:var(--oro);letter-spacing:.06em}
 .catering .pasos .t{display:block;margin-top:9px;font-size:15px}
 .catering .pasos .d{display:block;color:var(--crema-2);font-size:13.5px;margin-top:6px}
 
@@ -439,17 +463,36 @@ footer a:hover{color:var(--oro)}
 
 <section id="catering" class="wrap">
   <div class="catering rev">
-    <div class="cabeza">
-      <h2>Catering para eventos</h2>
-      <p>Cumpleaños, reuniones de trabajo, la despedida de alguien. Se arma por cantidad de personas y se coordina con dos días.</p>
+    <div class="cat-texto">
+      <div class="cabeza">
+        <h2>Catering para eventos</h2>
+        <p>Cumpleaños, reuniones de trabajo, la despedida de alguien. Se arma por cantidad de personas y se coordina con dos días.</p>
+      </div>
+      <ul class="pasos">
+        <li><span class="n">01</span><span class="t">Nos contás</span><span class="d">Cuántas personas, qué día y dónde.</span></li>
+        <li><span class="n">02</span><span class="t">Te pasamos el menú</span><span class="d">Pizzas, empanadas y picadas, con el precio total.</span></li>
+        <li><span class="n">03</span><span class="t">Lo retirás o lo llevamos</span><span class="d">Coordinado, caliente y a horario.</span></li>
+      </ul>
+      <div style="margin-top:28px">
+        <a class="btn pri" id="wsp-catering" href="#">Pedir presupuesto</a>
+      </div>
     </div>
-    <ul class="pasos">
-      <li><b>01</b><span class="t">Nos contás</span><span class="d">Cuántas personas, qué día y dónde.</span></li>
-      <li><b>02</b><span class="t">Te pasamos el menú</span><span class="d">Pizzas, empanadas y picadas, con el precio total.</span></li>
-      <li><b>03</b><span class="t">Lo retirás o lo llevamos</span><span class="d">Coordinado, caliente y a horario.</span></li>
-    </ul>
-    <div style="margin-top:28px">
-      <a class="btn pri" id="wsp-catering" href="#">Pedir presupuesto</a>
+
+    <div class="cat-videos">
+      <figure class="vid">
+        <div class="marco">
+          <video src="assets/catering-1.mp4" poster="assets/catering-1.jpg" muted loop playsinline preload="none"
+                 data-auto width="480" height="854" aria-label="Picadas, pizzetas y panificados de una fiesta"></video>
+        </div>
+        <figcaption>Picadas y pizzetas, de una fiesta</figcaption>
+      </figure>
+      <figure class="vid">
+        <div class="marco">
+          <video src="assets/catering-2.mp4" poster="assets/catering-2.jpg" muted loop playsinline preload="none"
+                 data-auto width="480" height="854" aria-label="Pizzas recién horneadas servidas en una reunión"></video>
+        </div>
+        <figcaption>Recién horneadas, en el lugar</figcaption>
+      </figure>
     </div>
   </div>
 </section>
@@ -488,6 +531,11 @@ footer a:hover{color:var(--oro)}
     </div>
     <button class="btn pri" id="ver-pedido">Ver mi pedido</button>
   </div>
+</div>
+
+<div class="luz" id="luz" hidden>
+  <img id="luz-img" src="" alt="La forma de cada gusto de empanada">
+  <button id="luz-cerrar">Cerrar</button>
 </div>
 
 <div class="velo" id="velo"></div>
@@ -567,7 +615,10 @@ const CARTA = [
      "Pollo picante","Pollo a la mostaza","Chesse pollo","Chesse burger","Vacío con provolone",
      "Matambre a la pizza","Jamón y queso","Jamón, queso y nuez","Jamón crudo","Roquefort",
      "Roquefort con jamón","4 quesos","Calabresa","Panceta y ciruela","Cheddar y panceta",
-     "Cheddar y salchicha","Capresse","Verdura","Humita","Cebolla","Bondiola"]},
+     "Cheddar y salchicha","Capresse","Verdura","Humita","Cebolla","Bondiola"],
+   extra:'<figure class="modelos-fig"><button class="modelos" data-zoom="assets/empanadas-modelos.jpg" aria-label="Ver los modelos de empanadas en grande">' +
+     '<img src="assets/empanadas-modelos.jpg" alt="La forma de cada gusto de empanada" loading="lazy" width="720" height="1278"></button>' +
+     '<figcaption>Cada gusto tiene su forma. Tocá la lámina para verla grande.</figcaption></figure>'},
   {id:"porciones", titulo:"Porciones", nota:"Para picar", items:[
     ["Porción de muzza",2500,"Masa, salsa, muzzarella, orégano y aceituna"],
     ["Porción de fugazzeta rellena",3500,"Masa, muzzarella, jamón y cebolla"],
@@ -655,6 +706,7 @@ function grupoHTML(g){
       '<div class="chips">' + g.variedades.map(v =>
         '<button data-agregar="' + g.id + "-" + slug(v) + '" data-nom="Empanada de ' + v.toLowerCase() + '" data-precio="' + g.precios[0][1] + '">' + v + '</button>').join("") + '</div>';
   }
+  if (g.extra) cuerpo += g.extra;
   return '<div class="grupo' + (g.ancho ? " ancho" : "") + ' rev"><h3>' + icono(g) + g.titulo + '</h3>' +
     '<p class="nota">' + g.nota + '</p>' + cuerpo + '</div>';
 }
@@ -861,6 +913,35 @@ async function leerPlanilla(){
   }
 }
 if (HOJA_CSV) leerPlanilla();
+
+/* ---------- lamina de empanadas en grande ---------- */
+const luz = $("luz"), luzImg = $("luz-img");
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-zoom]");
+  if (b){ luzImg.src = b.getAttribute("data-zoom"); luz.hidden = false; document.body.style.overflow = "hidden"; return; }
+  if (e.target === luz || e.target.id === "luz-cerrar"){
+    luz.hidden = true; luzImg.src = ""; document.body.style.overflow = "";
+  }
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && !luz.hidden){ luz.hidden = true; luzImg.src = ""; document.body.style.overflow = ""; }
+});
+
+/* ---------- los videos andan solo cuando se ven ---------- */
+const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const mirarVideos = v => {
+  if (quieto){ v.controls = true; return; }   /* quien pidió menos movimiento, decide él */
+  let aviso = false;
+  const arrancar = () => { v.preload = "auto"; v.play().catch(() => { v.controls = true; }); };
+  const veedor = new IntersectionObserver(es => es.forEach(e => {
+    aviso = true;
+    if (e.isIntersecting) arrancar(); else v.pause();
+  }), {threshold:.25});
+  veedor.observe(v);
+  /* si el navegador no avisa nunca de la visibilidad, que igual se vea */
+  setTimeout(() => { if (!aviso) arrancar(); }, 2500);
+};
+document.querySelectorAll("video[data-auto]").forEach(mirarVideos);
 
 /* ---------- movimiento ---------- */
 mirar();
