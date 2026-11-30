@@ -194,6 +194,10 @@ section{padding:74px 0}
   border:1px solid var(--linea-2);background:#000}
 .catering .marco video{width:100%;height:100%;object-fit:cover;display:block}
 .catering .vid figcaption{margin-top:10px;font-size:13px;color:var(--crema-2)}
+.catering .marco .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  border:1px solid #ffffff40;background:#000000a8;color:#f7f2e7;border-radius:999px;
+  min-height:44px;padding:0 20px;font:inherit;font-size:13.5px;cursor:pointer;backdrop-filter:blur(4px)}
+.catering .marco .play:hover{border-color:var(--oro);color:var(--oro)}
 .modelos-fig{margin:28px 0 0}
 .modelos{display:block;padding:0;border:1px solid var(--linea-2);border-radius:14px;overflow:hidden;
   background:#f7f2e7;width:100%;max-width:340px;cursor:zoom-in}
@@ -932,7 +936,20 @@ const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const mirarVideos = v => {
   if (quieto){ v.controls = true; return; }   /* quien pidió menos movimiento, decide él */
   let aviso = false;
-  const arrancar = () => { v.preload = "auto"; v.play().catch(() => { v.controls = true; }); };
+  const arrancar = () => {
+    v.preload = "auto";
+    const p = v.play();
+    /* si el navegador no deja arrancar solo (ahorro de datos, iOS), un botón y listo */
+    if (p && p.catch) p.catch(() => {
+      const marco = v.closest("figure").querySelector(".marco");
+      if (!marco.querySelector(".play")){
+        const b = document.createElement("button");
+        b.className = "play"; b.type = "button"; b.textContent = "Reproducir";
+        b.addEventListener("click", () => { v.play(); b.remove(); });
+        marco.appendChild(b);
+      }
+    });
+  };
   const veedor = new IntersectionObserver(es => es.forEach(e => {
     aviso = true;
     if (e.isIntersecting) arrancar(); else v.pause();
