@@ -267,13 +267,22 @@
   var FUNCIONES = ["obtenerDatos", "agregarPedido", "votar", "cambiarEstado", "eliminarPedido",
                    "guardarAjustes", "sortearPremio", "cerrarShow", "limpiarListos"];
   var seq = 0;
-  var DIAG = (new URLSearchParams(location.search).get("debug") === "1");
+  var PARAMS = new URLSearchParams(location.search);
+  var DIAG = (PARAMS.get("debug") === "1");
+  var ES_CABINA = (PARAMS.get("modo") === "cabina");
+  var CLAVE = (PARAMS.get("k") || "");          // clave del animador (va en el link, no en el archivo)
   var errores = [];
 
-  // La cabina sigue viviendo en Apps Script (usa acciones que la página estática no expone):
-  // si entra con ?modo=cabina, se lo manda para allá y acá no se dibuja nada.
-  if (new URLSearchParams(location.search).get("modo") === "cabina") {
-    window.location.replace(EXEC + "?modo=cabina");
+  // Sin clave, la cabina se dibuja igual (para no dejar la pantalla en blanco) pero las acciones
+  // del animador no se pueden ejecutar: el backend las rechaza.
+  if (ES_CABINA && !CLAVE) {
+    document.addEventListener("DOMContentLoaded", function () {
+      var av = document.createElement("div");
+      av.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:9998;background:#5a3a16;" +
+        "color:#ffd9a3;font:12px/1.4 sans-serif;padding:8px 10px;text-align:center";
+      av.textContent = "Falta la clave de cabina en el link (?modo=cabina&k=...).";
+      document.body.appendChild(av);
+    });
   }
 
   function anotar(txt) {
@@ -300,6 +309,7 @@
     var cb = "__subi_cb" + (++seq) + "_" + Math.floor(Math.random() * 1e6);
     var url = EXEC + "?action=" + encodeURIComponent(nombre) +
               "&a=" + encodeURIComponent(JSON.stringify(args)) +
+              "&k=" + encodeURIComponent(CLAVE) +
               "&cb=" + cb + "&_=" + Date.now();
     var hecho = false;
     function concluir(res, error) {
