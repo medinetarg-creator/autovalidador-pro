@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="es" data-cabina="1">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>SUBÍ · Karaoke en vivo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root{
+      --bg:#08050F; --panel:#120C1E; --panel2:#0B0714; --ink:#F5F3FF; --muted:#9B92B4;
+      --neon:#FF2D95; --violet:#A855F7; --blue:#7DA2FF; --cyan:#22D3EE; --line:#2A1C42;
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{margin:0}
+    body{
+      background:radial-gradient(1200px 600px at 50% -10%, #2A0B3D 0%, var(--bg) 55%);
+      background-attachment:fixed;color:var(--ink);font-family:Inter,system-ui,-apple-system,sans-serif;
+      min-height:100vh;-webkit-font-smoothing:antialiased}
+    .oculto{display:none !important}
+    .wrap{max-width:440px;margin:0 auto;padding:0 16px 48px}
+    .cabina{max-width:1080px;margin:0 auto;padding:0 18px 56px}
+
+    /* ---------------- logo ---------------- */
+    .brandblock{text-align:center;padding:20px 0 10px}
+    .brandblock .icon{width:58px;height:58px;margin:0 auto 12px;border-radius:17px;position:relative;
+      display:flex;align-items:center;justify-content:center;
+      background:linear-gradient(150deg,#1A0B24,#0C0714);
+      box-shadow:0 0 22px -4px rgba(168,85,247,.55), inset 0 0 18px -6px rgba(255,45,149,.5)}
+    .brandblock .icon::before{content:"";position:absolute;inset:-1.5px;border-radius:18px;padding:1.5px;
+      background:linear-gradient(140deg,var(--neon),var(--violet) 50%,var(--blue));
+      -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+      -webkit-mask-composite:xor;mask-composite:exclude}
+    .brandblock .icon svg{width:30px;height:30px}
+    .brandblock h1{margin:0;font-size:31px;font-weight:900;letter-spacing:-1.2px;line-height:1;text-transform:uppercase;
+      background:linear-gradient(95deg,#FF2D95 0%,#C450D8 42%,#8B7BFF 72%,#7DA2FF 100%);
+      -webkit-background-clip:text;background-clip:text;color:transparent}
+    .brandblock p{margin:9px 0 0;color:#B9B0CE;font-size:12.5px}
+    .brandblock.chico{padding:16px 0 12px}
+    .brandblock.chico .icon{width:44px;height:44px;border-radius:13px;margin-bottom:9px}
+    .brandblock.chico .icon svg{width:23px;height:23px}
+    .brandblock.chico h1{font-size:24px;letter-spacing:-0.6px}
+    .brandblock.chico p{font-size:11px;margin-top:6px}
+
+    /* ---------------- QR discreto ---------------- */
+    .qrchip{position:absolute;top:14px;right:0;display:flex;align-items:center;gap:6px;font-size:10px;
+      font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);cursor:pointer;
+      border:1px solid var(--line);background:rgba(18,12,30,.7);padding:7px 10px;border-radius:10px;
+      font-family:Inter;transition:color .15s,border-color .15s}
+    .qrchip:hover{color:var(--ink);border-color:#4B3570}
+    .qrchip svg{width:13px;height:13px;fill:currentColor}
+    .head{position:relative}
+
+    /* ---------------- burbuja del escenario ---------------- */
+    .stage{margin-top:6px;border:1px solid rgba(168,85,247,.4);border-radius:20px;overflow:hidden;
+      background:linear-gradient(160deg,#1B0A2A,#0A0812 70%)}
+    .stage .tag{display:flex;align-items:center;gap:7px;font-size:10px;font-weight:800;letter-spacing:.2em;
+      text-transform:uppercase;color:var(--cyan);padding:11px 14px 0}
+    .dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);animation:pulse 1.8s infinite}
+    @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(34,211,238,.65)}70%{box-shadow:0 0 0 9px rgba(34,211,238,0)}100%{box-shadow:0 0 0 0 rgba(34,211,238,0)}}
+    .stage .who{padding:9px 14px 4px;text-align:center}
+    .stage .who b{font-family:Anton,cursive;font-size:34px;font-weight:400;display:block;letter-spacing:.4px;
+      line-height:1.05;margin-top:2px;word-break:break-word}
+    .stage .who span{display:block;margin-top:3px;color:var(--muted);font-size:13px}
+    .stage.vacio .who b{font-size:20px;color:#6E6482;font-family:Inter;font-weight:700;letter-spacing:0}
+    .eq{display:flex;align-items:flex-end;justify-content:space-between;height:46px;padding:2px 16px 15px}
+    .eq i{display:block;width:3.5px;border-radius:2px;
+      background:linear-gradient(180deg,#C450D8 0%,var(--violet) 55%,rgba(168,85,247,.15) 100%);
+      animation:eq 1s infinite ease-in-out;height:22%}
+    @keyframes eq{0%,100%{height:22%}45%{height:100%}75%{height:52%}}
+
+    /* ---------------- formulario ---------------- */
+    .card{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:16px}
+    .card h2{font-family:Anton,cursive;font-weight:400;font-size:19px;letter-spacing:.4px;margin:0 0 12px}
+    label{display:block;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);
+      font-weight:800;margin:10px 0 5px}
+    input,select{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 13px;
+      color:var(--ink);font-size:15px;font-family:Inter;outline:none;transition:border .15s,box-shadow .15s}
+    input:focus,select:focus{border-color:var(--neon);box-shadow:0 0 0 3px rgba(255,45,149,.16)}
+    input::placeholder{color:#5F5573}
+    .row{display:grid;grid-template-columns:1.6fr 1fr;gap:10px}
+    .helper{font-size:11.5px;color:#8A7FA0;margin-top:8px}
+    .catbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;
+      border:1px dashed rgba(255,45,149,.45);background:rgba(255,45,149,.07);color:#FFA6D2;font-size:12px;
+      font-weight:700;padding:12px;border-radius:12px;cursor:pointer;font-family:Inter;
+      transition:background .15s,border-color .15s}
+    .catbtn:hover{background:rgba(255,45,149,.16);border-color:rgba(255,45,149,.7)}
+    .catbtn svg{width:15px;height:15px;fill:currentColor;flex-shrink:0}
+    .cta{margin-top:16px;width:100%;border:0;border-radius:16px;padding:16px;font-family:Anton,cursive;font-size:20px;
+      letter-spacing:1px;color:#14000A;background:linear-gradient(100deg,var(--neon),#C450D8 55%,var(--blue));
+      box-shadow:0 10px 30px -10px rgba(168,85,247,.8);cursor:pointer}
+    .cta:disabled{opacity:.6}
+    .hint{text-align:center;font-size:11px;color:var(--muted);margin-top:8px}
+    .error{margin-top:12px;font-size:13px;color:#FFC9A3;background:rgba(255,138,76,.1);
+      border:1px solid rgba(255,138,76,.35);border-radius:12px;padding:9px 11px}
+
+    /* ---------------- sorteo visible al público ---------------- */
+    .sorteo{margin:6px 0 18px;border:1px solid #5A3A16;border-radius:20px;padding:14px;
+      background:linear-gradient(150deg,#2E1808,#150C22 65%)}
+    .sorteo .ttl{display:flex;align-items:center;justify-content:center;gap:7px;font-size:10px;font-weight:800;
+      letter-spacing:.24em;text-transform:uppercase;color:#FFB74D;margin-bottom:10px}
+    .sorteo .w{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;
+      background:rgba(255,183,77,.07);border:1px solid rgba(255,183,77,.18);margin-bottom:6px}
+    .sorteo .w:last-child{margin-bottom:0}
+    .sorteo .n{font-family:Anton,cursive;font-size:19px;color:#FFB74D;width:24px}
+    .sorteo .p{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#C9A06A;font-weight:800}
+    .sorteo .g{font-size:14.5px;font-weight:600}
+
+    /* ---------------- cola ---------------- */
+    .cola{margin-top:20px}
+    .cola h3{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);font-weight:800;margin:0 0 9px}
+    .q{display:flex;align-items:center;gap:11px;background:var(--panel);border:1px solid var(--line);
+      border-radius:14px;padding:11px 13px;margin-bottom:7px}
+    .q .pos{font-family:Anton,cursive;font-size:17px;color:var(--neon);width:22px}
+    .q .nm{font-size:14px;font-weight:600}
+    .q .song{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .q .mesa{margin-left:auto;font-size:10px;letter-spacing:.1em;color:var(--cyan);
+      border:1px solid rgba(34,211,238,.3);padding:3px 7px;border-radius:6px;white-space:nowrap}
+    .vacio{text-align:center;font-size:12px;color:#6E6482;padding:14px;border:1px dashed var(--line);border-radius:14px}
+
+    /* ---------------- pantalla de éxito ---------------- */
+    .exito{text-align:center;padding:26px 20px}
+    .exito .chk{width:64px;height:64px;margin:0 auto 14px;border-radius:50%;display:flex;align-items:center;
+      justify-content:center;font-size:30px;color:#C8FF3D;background:rgba(200,255,61,.12);
+      border:1px solid rgba(200,255,61,.4)}
+    .exito h2{font-family:Anton,cursive;font-weight:400;font-size:24px;margin:0 0 8px;letter-spacing:.4px}
+    .exito p{font-size:13px;color:var(--muted);margin:0 0 18px;line-height:1.5}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);
+      background:var(--panel);color:var(--ink);border-radius:11px;padding:9px 13px;font-size:12px;
+      font-weight:700;cursor:pointer;font-family:Inter}
+    .btn:hover{border-color:#4B3570}
+    .btn.wide{width:100%;padding:14px;border-radius:14px;font-size:14px}
+    .btn.hot{background:linear-gradient(100deg,var(--neon),#B0186B);border-color:transparent;color:#fff}
+    .btn.win{background:linear-gradient(100deg,#7C3AED,#4C1D95);border-color:transparent;color:#fff}
+    .btn.dark{background:var(--panel2)}
+    .btn.rojo{background:rgba(255,60,60,.12);border-color:rgba(255,80,80,.45);color:#FF9A9A}
+
+    /* ---------------- cabina ---------------- */
+    .chead{border-bottom:1px solid var(--line);padding-bottom:4px;position:relative}
+    .btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:0 0 16px}
+    .now{margin-top:6px;border:1px solid rgba(255,45,149,.5);border-radius:22px;padding:22px 24px;text-align:center;
+      background:radial-gradient(600px 160px at 50% 0%,rgba(255,45,149,.2),transparent 70%),var(--panel);
+      box-shadow:0 0 60px -32px rgba(255,45,149,.9)}
+    .now .k{font-size:10px;letter-spacing:.34em;text-transform:uppercase;font-weight:800;color:var(--neon)}
+    .now .n{font-family:Anton,cursive;font-size:44px;letter-spacing:.5px;margin:4px 0 2px;line-height:1;
+      word-break:break-word}
+    .now .s{color:var(--muted);font-size:15px}
+    .now .mesa{display:inline-block;margin-top:9px;font-size:10px;letter-spacing:.16em;text-transform:uppercase;
+      color:var(--cyan);border:1px solid rgba(34,211,238,.4);padding:4px 9px;border-radius:7px;font-weight:800}
+    .mini{display:flex;justify-content:center;gap:12px;margin-top:12px}
+    .mini>div{flex:1;max-width:230px;background:var(--panel);border:1px solid var(--line);border-radius:16px;
+      padding:14px;text-align:center}
+    .mini .k{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:800}
+    .mini .v{font-family:Anton,cursive;font-size:34px;line-height:1.25;padding-top:2px}
+    .list{margin-top:18px;display:grid;gap:9px}
+    .it{display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--line);
+      border-radius:16px;padding:13px 15px;flex-wrap:wrap}
+    .it.live{border-color:rgba(255,45,149,.45);background:linear-gradient(100deg,rgba(255,45,149,.1),var(--panel))}
+    .it.done{opacity:.5}
+    .it .info{min-width:0;flex:1}
+    .it .n{font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .it .s{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .it .nota{font-size:11.5px;color:#FFC9A3;margin-top:3px}
+    .it .acts{display:flex;gap:7px;flex-shrink:0;flex-wrap:wrap}
+    .sb{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:3px 7px;border-radius:6px}
+    .sb.p{border:1px solid var(--line);color:var(--muted)}
+    .sb.live{background:rgba(255,45,149,.16);color:var(--neon)}
+    .filtro{margin:0 0 14px}
+
+    /* ---------------- overlays ---------------- */
+    .overlay{position:fixed;inset:0;z-index:80;background:radial-gradient(900px 400px at 50% -10%,#2A0B3D,#08050F 70%);
+      display:none;flex-direction:column}
+    .overlay.show{display:flex}
+    .ovhead{padding:16px 16px 10px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
+    .ovhead h2{font-family:Anton,cursive;font-weight:400;font-size:22px;margin:0;flex:1;letter-spacing:.4px}
+    .close{width:34px;height:34px;border-radius:11px;border:1px solid var(--line);background:transparent;
+      color:var(--muted);font-size:16px;cursor:pointer}
+    .ovbody{flex:1;overflow-y:auto;padding:12px 16px 30px}
+    .search{position:relative;margin-bottom:10px}
+    .search input{padding-left:36px}
+    .search svg{position:absolute;left:12px;top:13px;width:15px;height:15px;fill:#6B6180}
+    .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
+    .chips::-webkit-scrollbar{display:none}
+    .chip{white-space:nowrap;font-size:11px;font-weight:700;padding:6px 11px;border-radius:999px;
+      border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;font-family:Inter}
+    .chip.on{background:linear-gradient(100deg,var(--neon),var(--violet));color:#fff;border-color:transparent}
+    .songs{display:grid;gap:6px}
+    .song{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:13px;cursor:pointer;
+      background:var(--panel);border:1px solid var(--line);text-align:left;width:100%;font-family:Inter;
+      transition:border-color .12s,background .12s}
+    .song:hover{border-color:rgba(255,45,149,.5);background:#170F27}
+    .song .info{min-width:0;flex:1}
+    .song .t{font-size:14px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .song .a{font-size:12px;color:var(--muted)}
+    .song .plus{color:var(--neon);font-size:19px;font-weight:700;line-height:1}
+    .ovfoot{padding:10px 16px 16px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);text-align:center}
+
+    /* modales */
+    .modal{position:fixed;inset:0;z-index:90;display:none;align-items:flex-start;justify-content:center;
+      padding:18px;background:rgba(4,2,8,.86);backdrop-filter:blur(6px);overflow-y:auto}
+    .modal.show{display:flex}
+    .mcard{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:20px;max-width:560px;
+      width:100%;margin:auto;position:relative}
+    .mcard.grande{max-width:760px}
+    .mcard h2{font-family:Anton,cursive;font-weight:400;font-size:21px;margin:0 0 6px;letter-spacing:.4px;padding-right:30px}
+    .mcard .sub{font-size:12px;color:var(--muted);margin:0 0 16px}
+    .mx{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:10px;border:1px solid var(--line);
+      background:transparent;color:var(--muted);cursor:pointer;font-size:14px}
+    .msec{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);font-weight:800;
+      margin:18px 0 8px}
+    .qrcard{text-align:center}
+    .qrcard .img{background:#fff;padding:12px;border-radius:16px;display:inline-block;line-height:0}
+    .qrcard .url{font-size:11px;color:#7E748F;margin-top:12px;word-break:break-all}
+    .premio{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;
+      border-radius:13px;background:var(--panel2);border:1px solid var(--line);margin-bottom:7px}
+    .premio .p{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#C084FC;font-weight:800}
+    .premio .g{font-size:14px;font-weight:700}
+    .premio .d{font-size:11.5px;color:var(--muted)}
+    .premio .sin{font-size:13px;color:#6E6482}
+    #ruleta{margin:14px 0;padding:22px;border-radius:20px;text-align:center;
+      background:linear-gradient(150deg,#2A0B3D,#0A0812);border:1px solid rgba(168,85,247,.45)}
+    #ruleta-premio{font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:#C084FC;font-weight:800}
+    #ruleta-nombre{font-family:Anton,cursive;font-size:32px;margin:12px 0 6px;line-height:1.1;min-height:38px}
+    #ruleta-detalle{font-size:12.5px;color:var(--muted)}
+    .rank{display:flex;align-items:center;justify-content:space-between;padding:8px 11px;border-radius:11px;
+      background:var(--panel2);border:1px solid var(--line);margin-bottom:5px}
+    .rank .n{font-size:13px;font-weight:700}
+    .rank .s{font-size:11px;color:var(--muted)}
+    .rank .v{font-family:Anton,cursive;font-size:16px;color:#FFB74D}
+    .cfg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .cfg label{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
+      font-weight:800;margin:0 0 5px}
+    .cfg input,.cfg select{padding:9px 10px;font-size:13px;border-radius:10px}
+    details.resumen{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+    details.resumen summary{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);
+      font-weight:800;cursor:pointer}
+    #cfg-msg{font-size:11.5px;color:#7BE3A0;margin-top:8px;min-height:14px}
+    footer{text-align:center;padding:22px 10px 8px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;
+      color:#4E4560}
+  </style>
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SUBÍ">
+</head>
+<body>
+  <noscript><p style="padding:16px;font:15px Inter,sans-serif">Necesitás JavaScript activado para anotarte.</p></noscript>
+
+  <script>
+/* ================= PUENTE A APPS SCRIPT =================
+   Reemplaza a google.script.run dentro de la página estática. Cada llamada pide al /exec
+   `?action=<función>&a=<argumentos JSON>&cb=<callback>`, que responde `cb({...})`.
+
+   Transporte: primero `fetch` (Apps Script responde Access-Control-Allow-Origin: *), y si el
+   navegador lo bloquea se reintenta con <script src>, que no pasa por CORS. Los dos caminos
+   apuntan al mismo endpoint; el segundo existe porque hay teléfonos con bloqueadores que
+   cortan las inyecciones de <script> y otros que cortan fetch.
+
+   El backend sólo acepta obtenerDatos / agregarPedido / votar (ACCIONES_PUBLICAS). */
+(function () {
+  var EXEC = "https://script.google.com/macros/s/AKfycbzaal32iuShS3iQJ0aNJfzTUPPOqqwaMid5sQZfUv6JOxGBwKF6fQS6X5QPZRSXubCz/exec";
+  var FUNCIONES = ["obtenerDatos", "agregarPedido", "votar", "cambiarEstado", "eliminarPedido",
+                   "guardarAjustes", "sortearPremio", "cerrarShow", "limpiarListos"];
+  var seq = 0;
+  var PARAMS = new URLSearchParams(location.search);
+  var DIAG = (PARAMS.get("debug") === "1");
+  var ES_CABINA = (PARAMS.get("modo") === "cabina") ||
+                  !!document.documentElement.getAttribute("data-cabina");   // cabina.html
+  var CLAVE = (PARAMS.get("k") || "");          // clave del animador (va en el link, no en el archivo)
+  try {
+    if (CLAVE) localStorage.setItem("subi_cabina_k", CLAVE);           // la recuerda para la próxima
+    else if (ES_CABINA) CLAVE = localStorage.getItem("subi_cabina_k") || "";
+  } catch (e) {}
+  var errores = [];
+
+  // Sin clave, la cabina se dibuja igual (para no dejar la pantalla en blanco) pero las acciones
+  // del animador no se pueden ejecutar: el backend las rechaza.
+  if (ES_CABINA && !CLAVE) {
+    document.addEventListener("DOMContentLoaded", function () {
+      var av = document.createElement("div");
+      av.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:9998;background:#5a3a16;" +
+        "color:#ffd9a3;font:12px/1.4 sans-serif;padding:8px 10px;text-align:center";
+      av.textContent = "Falta la clave de cabina en el link (?modo=cabina&k=...).";
+      document.body.appendChild(av);
+    });
+  }
+
+  function anotar(txt) {
+    errores.push(txt);
+    if (!DIAG) return;
+    var caja = document.getElementById("__subi_diag");
+    if (!caja) {
+      caja = document.createElement("div");
+      caja.id = "__subi_diag";
+      caja.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#3b0d16;" +
+        "color:#ffd7dd;font:11px/1.4 monospace;padding:8px 10px;white-space:pre-wrap;max-height:35%;overflow:auto";
+      (document.body || document.documentElement).appendChild(caja);
+    }
+    caja.textContent = errores.join("\n");
+  }
+
+  function desenvolver(txt) {
+    var i = txt.indexOf("("), j = txt.lastIndexOf(")");
+    if (i < 0 || j < 0) throw new Error("respuesta inesperada");
+    return JSON.parse(txt.slice(i + 1, j));
+  }
+
+  function ejecutar(nombre, args, ok, fail) {
+    var cb = "__subi_cb" + (++seq) + "_" + Math.floor(Math.random() * 1e6);
+    var url = EXEC + "?action=" + encodeURIComponent(nombre) +
+              "&a=" + encodeURIComponent(JSON.stringify(args)) +
+              "&k=" + encodeURIComponent(CLAVE) +
+              "&cb=" + cb + "&_=" + Date.now();
+    var hecho = false;
+    function concluir(res, error) {
+      if (hecho) return;
+      hecho = true;
+      try { delete window[cb]; } catch (e) { window[cb] = undefined; }
+      if (error) { anotar(nombre + ": " + error.message); if (typeof fail === "function") fail(error); return; }
+      if (typeof ok === "function") ok(res);
+    }
+
+    // 1) fetch con CORS abierto
+    fetch(url, { credentials: "omit", cache: "no-store" })
+      .then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.text();
+      })
+      .then(function (txt) { concluir(desenvolver(txt), null); })
+      .catch(function (e1) {
+        anotar(nombre + ": fetch falló (" + e1.message + "); reintento por <script>");
+        // 2) fallback: <script src>, no pasa por CORS
+        window[cb] = function (res) { concluir(res, null); };
+        var s = document.createElement("script");
+        s.src = url;
+        s.onerror = function () { concluir(null, new Error("el navegador bloqueó la conexión")); };
+        document.head.appendChild(s);
+        setTimeout(function () { concluir(null, new Error("sin respuesta en 25s")); }, 25000);
+      });
+  }
+
+  function Runner() {
+    var ok = null, fail = null;
+    var api = {
+      withSuccessHandler: function (f) { ok = f; return api; },
+      withFailureHandler: function (f) { fail = f; return api; }
+    };
+    FUNCIONES.forEach(function (nombre) {
+      api[nombre] = function () {
+        var args = Array.prototype.slice.call(arguments);
+        var okF = ok, failF = fail;
+        ejecutar(nombre, args, function (res) {
+          if (nombre === "obtenerDatos" && res && res.config && res.config.nombreShow) {
+            var t = res.config.nombreShow;
+            document.title = t;
+            Array.prototype.forEach.call(document.querySelectorAll(".brandblock h1"),
+              function (h) { h.textContent = t; });
+          }
+          if (typeof okF === "function") okF(res);
+        }, function (e) { if (typeof failF === "function") failF(e); });
+      };
+    });
+    return api;
+  }
+
+  window.google = { script: { run: new Runner() } };
+})();
+</script>
+
+  <script>
+    const MODO_INICIAL = 'cabina';
+    const APP_URL = "https://script.google.com/macros/s/AKfycbzaal32iuShS3iQJ0aNJfzTUPPOqqwaMid5sQZfUv6JOxGBwKF6fQS6X5QPZRSXubCz/exec";
+    // URL corta publicada en GitHub Pages (el envoltorio que oculta el cartel de Google)
+    const URL_CORTA = "https://autovalidapro.com.ar/subi/";
+  </script>
+
+  <!-- ==================== VISTA PÚBLICO ==================== -->
+  <div id="vista-publico" class="oculto wrap">
+
+    <div class="head">
+      <button class="qrchip" onclick="abrirQRPublico()" title="Mostrar el QR a otra persona">
+        <svg viewBox="0 0 24 24"><path d="M3 3h7v7H3V3zm2 2v3h3V5H5zm9-2h7v7h-7V3zm2 2v3h3V5h-3zM3 14h7v7H3v-7zm2 2v3h3v-3H5zm9-2h2v2h-2v-2zm2 2h2v2h-2v-2zm2-2h2v2h-2v-2zm0 4h2v3h-2v-3zm-4 1h2v2h-2v-2z"/></svg>
+        QR
+      </button>
+      <div class="brandblock">
+        <div class="icon">
+          <svg viewBox="0 0 24 24" fill="none">
+            <defs><linearGradient id="gmic" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FF2D95"/><stop offset="55%" stop-color="#C450D8"/><stop offset="100%" stop-color="#7DA2FF"/>
+            </linearGradient></defs>
+            <rect x="8.8" y="2.2" width="6.4" height="11" rx="3.2" fill="url(#gmic)"/>
+            <path d="M5.4 11.4a6.6 6.6 0 0013.2 0" stroke="url(#gmic)" stroke-width="2" stroke-linecap="round"/>
+            <path d="M12 18v3.2M8.4 21.2h7.2" stroke="url(#gmic)" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h1>SUBÍ</h1>
+        <p>Elegí tu tema, anotate y cantá</p>
+      </div>
+    </div>
+
+    <!-- Ganadores del sorteo: sólo aparece cuando ya se sorteó -->
+    <section id="bloque-ganadores" class="sorteo oculto">
+      <div class="ttl">🎉 Salió el sorteo</div>
+      <div id="lista-ganadores"></div>
+    </section>
+
+    <!-- Quién está en el escenario -->
+    <section class="stage" id="banner-en-vivo">
+      <div class="tag"><span class="dot"></span> En el escenario</div>
+      <div class="who">
+        <b id="stat-cantando">Nadie todavía</b>
+        <span id="texto-en-vivo">El micrófono está libre</span>
+      </div>
+      <div class="eq">
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+    </section>
+
+    <!-- Puntuación del público (sólo si la votación está abierta en Config) -->
+    <section id="panel-votacion" class="card oculto" style="margin-top:14px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <span style="font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#FFB74D;font-weight:800">Puntuá la performance</span>
+        <span id="votacion-contador" style="font-size:11px;color:var(--muted)"></span>
+      </div>
+      <div id="votacion-cuerpo"></div>
+    </section>
+
+    <div id="contenedor-formulario" class="card">
+      <h2>Anotate para cantar</h2>
+      <form id="form-karaoke" onsubmit="enviarPedido(event)">
+        <div class="row">
+          <div>
+            <label>Tu nombre</label>
+            <input type="text" id="input-nombre" required maxlength="40" placeholder="Lucas">
+          </div>
+          <div>
+            <label>Mesa</label>
+            <input type="text" id="input-mesa" maxlength="10" placeholder="4">
+          </div>
+        </div>
+
+        <label>Canción</label>
+        <input type="text" id="input-cancion" required maxlength="140" placeholder="Escribí el tema que quieras cantar">
+        <div class="helper">Nosotros la buscamos por vos.</div>
+        <button type="button" class="catbtn" onclick="abrirCatalogo()">
+          <svg viewBox="0 0 24 24"><path d="M4 5h11v2H4V5zm0 6h11v2H4v-2zm0 6h7v2H4v-2zM19 4a2 2 0 100 4 2 2 0 000-4zm-1 9.2V17l-3 1v1.8l5-1.7V8.6l-2 .6z"/></svg>
+          Si no sabés qué cantar, mirá el catálogo
+        </button>
+
+        <label>Observaciones</label>
+        <input type="text" id="input-nota" maxlength="140" placeholder="Cumpleaños de Juli, para la mesa 4…">
+
+        <input type="hidden" id="input-link" value="">
+
+        <div id="error-publico" class="error oculto"></div>
+
+        <button type="submit" id="btn-enviar" class="cta">Anotarme</button>
+        <div id="hint-cola" class="hint"></div>
+      </form>
+    </div>
+
+    <div id="pantalla-exito" class="card exito oculto">
+      <div class="chk">✓</div>
+      <h2>¡Ya estás en la lista!</h2>
+      <p id="mensaje-turno">Preparate para cantar, atento al micrófono que ya te llamamos.</p>
+      <button onclick="prepararOtroTema()" class="btn wide dark">+ Anotar otro tema u otra persona de la mesa</button>
+    </div>
+
+    <!-- Tabla de la noche (sólo con votación abierta) -->
+    <div id="bloque-tabla" class="cola oculto">
+      <h3>🏆 Tabla de la noche</h3>
+      <div id="tabla-noche"></div>
+    </div>
+
+    <div class="cola">
+      <h3 style="display:flex;align-items:center;justify-content:space-between">
+        <span>Próximos en subir</span>
+        <span id="contador-cola" style="color:var(--neon);letter-spacing:.02em">0 en espera</span>
+      </h3>
+      <div id="lista-publica"></div>
+    </div>
+  </div>
+
+  <!-- ==================== VISTA CABINA DJ ==================== -->
+  <div id="vista-cabina" class="oculto cabina">
+
+    <div class="chead">
+      <button class="qrchip" onclick="abrirModalQRs()" style="top:16px">
+        <svg viewBox="0 0 24 24"><path d="M3 3h7v7H3V3zm2 2v3h3V5H5zm9-2h7v7h-7V3zm2 2v3h3V5h-3zM3 14h7v7H3v-7zm2 2v3h3v-3H5zm9-2h2v2h-2v-2zm2 2h2v2h-2v-2zm2-2h2v2h-2v-2zm0 4h2v3h-2v-3zm-4 1h2v2h-2v-2z"/></svg>
+        QR
+      </button>
+      <div class="brandblock chico">
+        <div class="icon">
+          <svg viewBox="0 0 24 24" fill="none">
+            <defs><linearGradient id="gmic2" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FF2D95"/><stop offset="55%" stop-color="#C450D8"/><stop offset="100%" stop-color="#7DA2FF"/>
+            </linearGradient></defs>
+            <rect x="8.8" y="2.2" width="6.4" height="11" rx="3.2" fill="url(#gmic2)"/>
+            <path d="M5.4 11.4a6.6 6.6 0 0013.2 0" stroke="url(#gmic2)" stroke-width="2" stroke-linecap="round"/>
+            <path d="M12 18v3.2M8.4 21.2h7.2" stroke="url(#gmic2)" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h1>SUBÍ</h1>
+        <p><span id="estado-conexion">En vivo</span> · Cabina del animador · se actualiza solo</p>
+      </div>
+    </div>
+
+    <div class="btns">
+      <button class="btn" onclick="cargarDatos()">↻ Actualizar</button>
+      <button class="btn" onclick="abrirModalQRs()">Códigos QR</button>
+      <button class="btn win" onclick="abrirSorteo()">🏆 Premios y sorteo</button>
+      <button class="btn rojo" onclick="abrirModalCerrar()">⏹ Cerrar show</button>
+    </div>
+
+    <section class="now">
+      <div class="k">Cantando ahora</div>
+      <div class="n" id="cab-nombre">Nadie aún</div>
+      <div class="s" id="cab-tema">El escenario está libre</div>
+      <div class="mesa oculto" id="cab-mesa"></div>
+    </section>
+
+    <div class="mini">
+      <div><div class="k">En espera</div><div class="v" id="stat-pendientes">0</div></div>
+      <div><div class="k">Ya cantaron</div><div class="v" id="stat-listos" style="color:#9B92B4">0</div></div>
+    </div>
+
+    <div id="strip-votacion" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:7px;margin:14px 0;font-size:11px"></div>
+
+    <input type="text" id="filtro-cabina" class="filtro" oninput="renderizarTodo()"
+      placeholder="Filtrar por nombre, mesa o tema…">
+
+    <div class="list" id="lista-cabina">
+      <div class="vacio">Cargando lista de canciones…</div>
+    </div>
+  </div>
+
+  <footer>SUBÍ · Sistema en vivo</footer>
+
+  <!-- ==================== CATÁLOGO (pantalla completa) ==================== -->
+  <div id="catalogo" class="overlay">
+    <div class="ovhead">
+      <h2>Catálogo</h2>
+      <button class="close" onclick="cerrarCatalogo()">✕</button>
+    </div>
+    <div class="ovbody">
+      <div class="search">
+        <svg viewBox="0 0 24 24"><path d="M10 18a8 8 0 116.3-3.1l4.4 4.4-1.4 1.4-4.4-4.4A8 8 0 0110 18zm0-2a6 6 0 100-12 6 6 0 000 12z"/></svg>
+        <input type="text" id="buscar-catalogo" oninput="filtrarCatalogo()" autocomplete="off"
+          placeholder="Buscar tema o artista">
+      </div>
+      <div class="chips" id="chips-categorias"></div>
+      <div class="songs" id="lista-sugerencias"></div>
+    </div>
+    <div class="ovfoot">Tocá un tema para elegirlo. Si no está, escribilo igual en el campo: lo buscamos nosotros.</div>
+  </div>
+
+  <!-- ==================== MODAL QR (desde el público) ==================== -->
+  <div id="modal-qr-publico" class="modal" onclick="if(event.target===this)cerrarQRPublico()">
+    <div class="mcard qrcard">
+      <button class="mx" onclick="cerrarQRPublico()">✕</button>
+      <h2 style="padding-right:0">Mostrales el QR</h2>
+      <p class="sub" style="margin-bottom:14px">Que lo escaneen y se anotan solos desde el celular</p>
+      <div class="img" id="qr-unico"></div>
+      <div class="url">autovalidapro.com.ar/subi/</div>
+      <button class="btn wide dark" style="margin-top:16px" onclick="cerrarQRPublico()">Cerrar</button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL PREMIOS Y SORTEO ==================== -->
+  <div id="modal-sorteo" class="modal">
+    <div class="mcard grande">
+      <button class="mx" onclick="cerrarSorteo()">✕</button>
+      <h2>🏆 Premios de la noche</h2>
+      <p class="sub">Sorteo entre todos los que se anotaron a cantar</p>
+
+      <div id="ruleta" class="oculto">
+        <div id="ruleta-premio">Sorteando…</div>
+        <div id="ruleta-nombre">—</div>
+        <div id="ruleta-detalle"></div>
+      </div>
+
+      <div class="msec">Sorteo final</div>
+      <div id="lista-premios"></div>
+
+      <div class="msec" id="titulo-ranking">Ranking del público</div>
+      <div id="lista-ranking" style="max-height:230px;overflow-y:auto"></div>
+
+      <details class="resumen">
+        <summary>⚙ Ajustes</summary>
+        <div class="cfg" style="margin-top:12px">
+          <div style="grid-column:1/-1">
+            <label>Nombre del show (lo que ve el público arriba)</label>
+            <input type="text" id="cfg-nombre" maxlength="30" placeholder="SUBÍ">
+          </div>
+          <div>
+            <label>Escala de votos</label>
+            <select id="cfg-escala">
+              <option value="10">1 a 10</option>
+              <option value="50">1 a 50</option>
+            </select>
+          </div>
+          <div>
+            <label>Votos mínimos</label>
+            <input type="number" id="cfg-min" min="1" max="50">
+          </div>
+          <div>
+            <label>Cantidad de premios</label>
+            <input type="number" id="cfg-premios" min="1" max="6">
+          </div>
+          <div>
+            <label>Votación</label>
+            <select id="cfg-votacion">
+              <option value="CERRADA">Cerrada (no se vota)</option>
+              <option value="ABIERTA">Abierta (el público puntúa)</option>
+            </select>
+          </div>
+        </div>
+        <div id="cfg-nombres" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px"></div>
+        <button class="btn wide win" style="margin-top:12px" onclick="guardarAjustesUI()">Guardar ajustes</button>
+        <div id="cfg-msg"></div>
+      </details>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL CERRAR SHOW ==================== -->
+  <div id="modal-cerrar" class="modal">
+    <div class="mcard" style="max-width:430px">
+      <button class="mx" onclick="cerrarModalCerrar()">✕</button>
+      <h2>Cerrar el show</h2>
+      <p id="texto-cerrar" class="sub"></p>
+      <div style="display:flex;gap:8px;margin-top:6px">
+        <button class="btn wide dark" onclick="cerrarModalCerrar()">Cancelar</button>
+        <button class="btn wide" style="background:#D32F2F;border-color:transparent;color:#fff" onclick="confirmarCerrarShow()">Sí, cerrar show</button>
+      </div>
+      <div id="cerrar-msg" style="font-size:12px;color:var(--muted);margin-top:12px"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL QR (cabina: los dos códigos) ==================== -->
+  <div id="modal-qr" class="modal">
+    <div class="mcard grande">
+      <button class="mx" onclick="cerrarModalQRs()">✕</button>
+      <h2>Accesos QR</h2>
+      <p class="sub">Cada código lleva directo a su pantalla sin cruzarse</p>
+      <div style="display:grid;grid-template-columns:1fr;gap:16px" id="qr-grid">
+        <div class="qrcard">
+          <div class="msec" style="margin-top:0">1 · QR Público / Mesas</div>
+          <div class="img" id="qr-container-publico"></div>
+          <p class="sub" style="margin:10px 0 0">Para anotarse a cantar</p>
+          <button class="btn" style="margin-top:10px" onclick="descargarQR('qr-container-publico','QR-SUBI-PUBLICO.png')">Descargar PNG</button>
+        </div>
+        <div class="qrcard">
+          <div class="msec" style="margin-top:0">2 · QR Cabina DJ</div>
+          <div class="img" id="qr-container-cabina"></div>
+          <p class="sub" style="margin:10px 0 0">Panel del animador</p>
+          <button class="btn" style="margin-top:10px" onclick="descargarQR('qr-container-cabina','QR-SUBI-CABINA.png')">Descargar PNG</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let catalogoGlobal = [];
+    let pedidosGlobal = [];
+    let configGlobal = {};
+    let rankingGlobal = [];
+    let sorteoGlobal = {};
+    let firmaCabina = '';
+    let firmaVoto = '';
+    let firmaGanadores = '';
+    let valorSlider = 25;
+    let qrsGenerados = false;
+    let qrUnicoHecho = false;
+    let timer = null;
+    let enviando = false;
+    let catActiva = 'Todas';
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (MODO_INICIAL === 'cabina') {
+        document.getElementById('vista-cabina').classList.remove('oculto');
+      } else {
+        document.getElementById('vista-publico').classList.remove('oculto');
+      }
+      // cada barrita del ecualizador con su propio tiempo
+      [].forEach.call(document.querySelectorAll('.eq i'), function (b, i) {
+        b.style.animationDelay = ((i * 0.11) % 1.1).toFixed(2) + 's';
+        b.style.animationDuration = (0.75 + (i % 5) * 0.12).toFixed(2) + 's';
+      });
+      document.getElementById('chips-categorias').addEventListener('click', function (ev) {
+        const btn = ev.target.closest('[data-cat]');
+        if (!btn) return;
+        catActiva = btn.getAttribute('data-cat');
+        renderChips();
+        filtrarCatalogo();
+      });
+      cargarDatos();
+      agendar();
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) cargarDatos(); });
+    });
+
+    function agendar() {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => { cargarDatos(); agendar(); }, 10000);
+    }
+
+    function marcarConexion(ok) {
+      const el = document.getElementById('estado-conexion');
+      if (!el) return;
+      el.textContent = ok ? 'En vivo' : 'Sin conexión — reintentando';
+      el.style.color = ok ? '#22D3EE' : '#FFB74D';
+    }
+
+    function cargarDatos() {
+      if (typeof google === 'undefined' || !google.script) return;
+      google.script.run
+        .withSuccessHandler((res) => {
+          catalogoGlobal = res.catalogo || [];
+          pedidosGlobal = res.pedidos || [];
+          configGlobal = res.config || {};
+          rankingGlobal = res.ranking || [];
+          sorteoGlobal = res.sorteo || {};
+          marcarConexion(true);
+          renderizarTodo();
+          renderExtras();
+        })
+        .withFailureHandler(() => marcarConexion(false))
+        .obtenerDatos();
+    }
+
+    // --------------------------------------------------------- render general
+    function renderizarTodo() {
+      const pendientes = pedidosGlobal.filter(p => p.estado === 'Pendiente');
+      const cantando = pedidosGlobal.filter(p => p.estado === 'Cantando').pop();
+      const listos = pedidosGlobal.filter(p => p.estado === 'Listo');
+
+      // --- público
+      const escenario = document.getElementById('banner-en-vivo');
+      if (escenario && MODO_INICIAL !== 'cabina') {
+        document.getElementById('stat-cantando').textContent = cantando ? cantando.nombre : 'Nadie todavía';
+        document.getElementById('texto-en-vivo').textContent = cantando
+          ? cantando.cancion + (cantando.mesa ? ' · Mesa ' + cantando.mesa : '')
+          : 'El micrófono está libre';
+        escenario.classList.toggle('vacio', !cantando);
+      }
+
+      const hint = document.getElementById('hint-cola');
+      if (hint) {
+        const total = pendientes.length;
+        hint.textContent = total === 0
+          ? '¡El escenario está libre! Sé el primero en anotarte.'
+          : (total === 1 ? 'Hay 1 persona en la fila' : 'Ya hay ' + total + ' personas en la fila');
+      }
+
+      const contador = document.getElementById('contador-cola');
+      if (contador) {
+        contador.textContent = pendientes.length + ' en espera';
+        const listaPub = document.getElementById('lista-publica');
+        if (!pendientes.length) {
+          listaPub.innerHTML = '<div class="vacio">¡El escenario está libre! Sé el primero en anotarte.</div>';
+        } else {
+          listaPub.innerHTML = pendientes.slice(0, 10).map((p, idx) => (
+            '<div class="q">' +
+              '<div class="pos">' + (idx + 1) + '</div>' +
+              '<div style="min-width:0">' +
+                '<div class="nm">' + escapeHtml(p.nombre) + '</div>' +
+                '<div class="song">' + escapeHtml(p.cancion) + '</div>' +
+              '</div>' +
+              (p.mesa ? '<div class="mesa">M' + escapeHtml(p.mesa) + '</div>' : '') +
+            '</div>'
+          )).join('');
+        }
+      }
+
+      // --- cabina
+      if (MODO_INICIAL !== 'cabina') return;
+
+      document.getElementById('stat-pendientes').textContent = pendientes.length;
+      document.getElementById('stat-listos').textContent = listos.length;
+      document.getElementById('cab-nombre').textContent = cantando ? cantando.nombre : 'Nadie aún';
+      document.getElementById('cab-tema').textContent = cantando ? cantando.cancion : 'El escenario está libre';
+      const mesa = document.getElementById('cab-mesa');
+      if (cantando && cantando.mesa) {
+        mesa.textContent = 'Mesa ' + cantando.mesa;
+        mesa.classList.remove('oculto');
+      } else {
+        mesa.classList.add('oculto');
+      }
+
+      const q = (document.getElementById('filtro-cabina').value || '').toLowerCase().trim();
+      const pasa = p => !q || (p.nombre + ' ' + p.mesa + ' ' + p.cancion + ' ' + (p.nota || '')).toLowerCase().includes(q);
+
+      const grupos = [
+        { items: cantando ? [cantando].filter(pasa) : [], vacio: q ? '' : 'Nadie en el escenario todavía.' },
+        { items: pendientes.filter(pasa), vacio: q ? 'Ningún pendiente coincide con el filtro.' : 'No hay gente esperando.' },
+        { items: listos.slice().reverse().filter(pasa), vacio: '' }
+      ];
+
+      const cont = document.getElementById('lista-cabina');
+      if (!pedidosGlobal.length) {
+        if (firmaCabina !== 'vacia') {
+          firmaCabina = 'vacia';
+          cont.innerHTML = '<div class="vacio">Todavía no hay pedidos cargados. Mostrá el QR público en pantalla.</div>';
+        }
+        return;
+      }
+
+      // Redibujar cada 10 s se come el toque del DJ si cae justo en el refresco
+      const firmaNueva = q + '||' + grupos.map(g => g.items.map(
+        p => [p.id, p.estado, p.nombre, p.mesa, p.cancion, p.nota, p.votos, p.promedio].join('~')
+      ).join(',')).join('|');
+      if (firmaNueva === firmaCabina) return;
+      firmaCabina = firmaNueva;
+
+      const bloques = [];
+      grupos.forEach(g => {
+        if (!g.items.length) {
+          if (g.vacio) bloques.push('<div class="vacio">' + escapeHtml(g.vacio) + '</div>');
+          return;
+        }
+        bloques.push(g.items.map((p, i) => tarjeta(p, i + 1)).join(''));
+      });
+      cont.innerHTML = bloques.join('') || '<div class="vacio">Sin resultados.</div>';
+    }
+
+    function tarjeta(p, nro) {
+      const esCantando = p.estado === 'Cantando';
+      const esListo = p.estado === 'Listo';
+      const tieneLink = p.link && /^https?:/i.test(p.link);
+      const urlYoutube = tieneLink
+        ? p.link
+        : 'https://www.youtube.com/results?search_query=' + encodeURIComponent(p.cancion + ' karaoke');
+
+      let botones = '<a href="' + escapeHtml(urlYoutube) + '" target="_blank" rel="noopener noreferrer" class="btn ' +
+        (tieneLink ? 'hot' : '') + '" style="text-decoration:none">' +
+        (tieneLink ? '▶ YouTube' : '🔍 Buscar') + '</a>';
+
+      if (!esCantando && !esListo) {
+        botones += '<button data-acc="cantando" data-id="' + escapeHtml(p.id) + '" class="btn hot">🎤 Llamar</button>';
+      }
+      if (!esListo) {
+        botones += '<button data-acc="listo" data-id="' + escapeHtml(p.id) + '" class="btn">✓ Listo</button>';
+      } else {
+        botones += '<button data-acc="pendiente" data-id="' + escapeHtml(p.id) + '" class="btn">Reabrir</button>';
+      }
+      botones += '<button data-acc="borrar" data-id="' + escapeHtml(p.id) + '" class="btn dark" title="Borrar pedido">✕</button>';
+
+      return '<div class="it' + (esCantando ? ' live' : '') + (esListo ? ' done' : '') + '">' +
+        '<div class="info">' +
+          '<div class="n">' + escapeHtml(p.nombre) +
+            (p.mesa ? '<span class="sb p">Mesa ' + escapeHtml(p.mesa) + '</span>' : '') +
+            (esCantando ? '<span class="sb live">En escenario</span>' : '') +
+            (esListo ? '<span class="sb p">Ya cantó</span>' : '') +
+          '</div>' +
+          '<div class="s">' + escapeHtml(p.cancion) + '</div>' +
+          (p.nota ? '<div class="nota">📝 ' + escapeHtml(p.nota) + '</div>' : '') +
+        '</div>' +
+        '<div class="acts">' + botones + '</div>' +
+      '</div>';
+    }
+
+    // Delegación de eventos: una sola vez
+    document.addEventListener('click', (ev) => {
+      const btn = ev.target.closest('[data-acc]');
+      if (!btn) return;
+      const id = btn.getAttribute('data-id');
+      const acc = btn.getAttribute('data-acc');
+      if (acc === 'borrar') {
+        if (!confirm('¿Borrar este pedido de la lista?')) return;
+        google.script.run.withSuccessHandler(cargarDatos).withFailureHandler(cargarDatos).eliminarPedido(id);
+        return;
+      }
+      const mapa = { cantando: 'Cantando', listo: 'Listo', pendiente: 'Pendiente' };
+      google.script.run.withSuccessHandler(cargarDatos).withFailureHandler(cargarDatos).cambiarEstado(id, mapa[acc]);
+    });
+
+    // --------------------------------------------------------- catálogo
+    function renderChips() {
+      const cont = document.getElementById('chips-categorias');
+      if (!cont) return;
+      const cats = ['Todas'];
+      catalogoGlobal.forEach(c => { if (c.categoria && cats.indexOf(c.categoria) < 0) cats.push(c.categoria); });
+      cont.innerHTML = cats.map(c => {
+        const on = (c === catActiva);
+        return '<button type="button" data-cat="' + escapeHtml(c) + '" class="chip' + (on ? ' on' : '') + '">' +
+          escapeHtml(c) + '</button>';
+      }).join('');
+    }
+
+    function abrirCatalogo() {
+      document.getElementById('catalogo').classList.add('show');
+      document.getElementById('buscar-catalogo').value = '';
+      catActiva = 'Todas';
+      renderChips();
+      filtrarCatalogo();
+      setTimeout(() => { try { document.getElementById('buscar-catalogo').focus(); } catch (e) {} }, 120);
+    }
+
+    function cerrarCatalogo() { document.getElementById('catalogo').classList.remove('show'); }
+
+    function filtrarCatalogo() {
+      const q = (document.getElementById('buscar-catalogo').value || '').toLowerCase().trim();
+      const box = document.getElementById('lista-sugerencias');
+
+      let items = catalogoGlobal.map((item, i) => ({ item: item, i: i }));
+      if (catActiva !== 'Todas') items = items.filter(o => (o.item.categoria || '') === catActiva);
+      if (q) items = items.filter(o => ((o.item.titulo || '') + ' ' + (o.item.artista || '')).toLowerCase().includes(q));
+
+      if (!items.length) {
+        box.innerHTML = '<div class="vacio">No está en la lista. Escribilo igual en el campo: lo buscamos nosotros.</div>';
+        return;
+      }
+      box.innerHTML = items.map(o => (
+        '<button type="button" class="song" data-catalogo="' + o.i + '">' +
+          '<div class="info">' +
+            '<div class="t">' + escapeHtml(o.item.titulo) + '</div>' +
+            '<div class="a">' + escapeHtml(o.item.artista) + '</div>' +
+          '</div>' +
+          '<div class="plus">+</div>' +
+        '</button>'
+      )).join('');
+    }
+
+    document.addEventListener('click', (ev) => {
+      const btn = ev.target.closest('[data-catalogo]');
+      if (!btn) return;
+      seleccionarCancion(catalogoGlobal[Number(btn.getAttribute('data-catalogo'))]);
+    });
+
+    function seleccionarCancion(item) {
+      if (!item) return;
+      document.getElementById('input-cancion').value = item.artista ? item.titulo + ' - ' + item.artista : item.titulo;
+      document.getElementById('input-link').value = item.link || '';
+      cerrarCatalogo();
+    }
+
+    // --------------------------------------------------------- envío
+    function mostrarError(msg) {
+      const el = document.getElementById('error-publico');
+      if (!msg) { el.classList.add('oculto'); el.textContent = ''; return; }
+      el.textContent = msg;
+      el.classList.remove('oculto');
+    }
+
+    function enviarPedido(e) {
+      e.preventDefault();
+      if (enviando) return;
+      enviando = true;
+      mostrarError('');
+
+      const btn = document.getElementById('btn-enviar');
+      btn.disabled = true;
+      btn.textContent = 'Enviando…';
+
+      const payload = {
+        nombre: document.getElementById('input-nombre').value,
+        mesa: document.getElementById('input-mesa').value,
+        cancion: document.getElementById('input-cancion').value,
+        link: document.getElementById('input-link').value,
+        nota: document.getElementById('input-nota').value
+      };
+
+      google.script.run
+        .withSuccessHandler((res) => {
+          enviando = false;
+          btn.disabled = false;
+          btn.textContent = 'Anotarme';
+
+          if (!res || !res.ok) {
+            mostrarError((res && res.error) ? res.error : 'No se pudo anotar. Probá de nuevo.');
+            return;
+          }
+
+          document.getElementById('contenedor-formulario').classList.add('oculto');
+          document.getElementById('pantalla-exito').classList.remove('oculto');
+
+          const adelante = Number(res.adelante || 0);
+          document.getElementById('mensaje-turno').textContent = adelante === 0
+            ? '¡Sos el próximo en subir! Preparate que ya te llamamos.'
+            : 'Tenés ' + adelante + ' turno(s) adelante. Preparate, atento al micrófono que ya te llamamos.';
+
+          cargarDatos();
+        })
+        .withFailureHandler(() => {
+          enviando = false;
+          btn.disabled = false;
+          btn.textContent = 'Anotarme';
+          mostrarError('Hubo un error de conexión. Revisá internet y probá otra vez.');
+        })
+        .agregarPedido(payload);
+    }
+
+    function prepararOtroTema() {
+      document.getElementById('input-cancion').value = '';
+      document.getElementById('input-link').value = '';
+      document.getElementById('input-nota').value = '';
+      document.getElementById('pantalla-exito').classList.add('oculto');
+      document.getElementById('contenedor-formulario').classList.remove('oculto');
+      document.getElementById('input-nombre').focus();
+    }
+
+    // --------------------------------------------------------- QR
+    function abrirQRPublico() {
+      document.getElementById('modal-qr-publico').classList.add('show');
+      if (!qrUnicoHecho) {
+        new QRCode(document.getElementById('qr-unico'), {
+          text: URL_CORTA || APP_URL.split('?')[0], width: 200, height: 200,
+          colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.H
+        });
+        qrUnicoHecho = true;
+      }
+    }
+    function cerrarQRPublico() { document.getElementById('modal-qr-publico').classList.remove('show'); }
+
+    function abrirModalQRs() {
+      document.getElementById('modal-qr').classList.add('show');
+      if (!qrsGenerados) {
+        const baseUrl = URL_CORTA || APP_URL.split('?')[0];
+        new QRCode(document.getElementById('qr-container-publico'), {
+          text: baseUrl, width: 190, height: 190,
+          colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.H
+        });
+        new QRCode(document.getElementById('qr-container-cabina'), {
+          text: baseUrl + '?modo=cabina', width: 190, height: 190,
+          colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.H
+        });
+        qrsGenerados = true;
+      }
+    }
+
+    function cerrarModalQRs() { document.getElementById('modal-qr').classList.remove('show'); }
+
+    function descargarQR(containerId, filename) {
+      const img = document.querySelector('#' + containerId + ' img');
+      const canvas = document.querySelector('#' + containerId + ' canvas');
+      const dataUrl = (img && img.src) ? img.src : canvas.toDataURL('image/png');
+      const link = document.createElement('a');
+      link.href = dataUrl;
+      link.download = filename;
+      link.click();
+    }
+
+    // ============================================================ VOTOS
+    function dispositivo() {
+      try {
+        let d = localStorage.getItem('mym_disp');
+        if (!d) {
+          d = 'D-' + Math.random().toString(36).slice(2, 10).toUpperCase();
+          localStorage.setItem('mym_disp', d);
+        }
+        return d;
+      } catch (e) { return 'anon'; }
+    }
+
+    function claveVoto(pedidoId) { return 'mym_voto_' + (configGlobal.showId || 'show') + '_' + pedidoId; }
+
+    function miVoto(pedidoId) {
+      try { const v = localStorage.getItem(claveVoto(pedidoId)); return v ? Number(v) : null; } catch (e) { return null; }
+    }
+
+    function guardarVoto(pedidoId, p) {
+      try { localStorage.setItem(claveVoto(pedidoId), String(p)); } catch (e) {}
+    }
+
+    function enEscena() {
+      const c = pedidosGlobal.filter(p => p.estado === 'Cantando');
+      return c.length ? c[c.length - 1] : null;
+    }
+
+    function votacionAbierta() { return (configGlobal.votacion || 'CERRADA') === 'ABIERTA'; }
+
+    function renderVotacion() {
+      const panel = document.getElementById('panel-votacion');
+      if (!panel) return;
+      if (MODO_INICIAL === 'cabina') { panel.classList.add('oculto'); return; }
+
+      const quien = enEscena();
+      if (!quien || !votacionAbierta()) { panel.classList.add('oculto'); return; }
+
+      panel.classList.remove('oculto');
+      const escala = (Number(configGlobal.escala) === 50) ? 50 : 10;
+      const cuerpo = document.getElementById('votacion-cuerpo');
+      document.getElementById('votacion-contador').textContent =
+        quien.votos ? (quien.votos + ' votos · prom ' + quien.promedio) : 'sé el primero en votar';
+
+      const ya = miVoto(quien.id);
+      const sig = [quien.id, escala, ya, quien.votos, quien.promedio].join('|');
+      if (sig === firmaVoto) return;
+      firmaVoto = sig;
+
+      if (ya !== null) {
+        cuerpo.innerHTML = '<div style="font-size:13px;color:#7BE3A0">Tu puntaje: <b>' + ya + '</b> de ' + escala +
+          '. Va ' + quien.promedio + ' de promedio con ' + quien.votos + ' voto(s).</div>';
+        return;
+      }
+      if (escala <= 10) {
+        let b = '';
+        for (let i = 1; i <= escala; i++) {
+          b += '<button data-voto="' + i + '" class="btn" style="padding:10px 0">' + i + '</button>';
+        }
+        cuerpo.innerHTML = '<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px">' + b + '</div>' +
+          '<div style="font-size:11px;color:#7E748F;margin-top:9px">1 = con cariño · 10 = se lleva el premio</div>';
+      } else {
+        cuerpo.innerHTML =
+          '<div style="display:flex;align-items:center;gap:12px">' +
+            '<input type="range" id="slider-voto" min="1" max="50" value="' + valorSlider + '" style="flex:1" ' +
+              'oninput="valorSlider=this.value;document.getElementById(\'voto-valor\').textContent=this.value">' +
+            '<span id="voto-valor" style="font-family:Anton;font-size:24px;color:#FFB74D;width:46px;text-align:center">' + valorSlider + '</span>' +
+            '<button data-voto="slider" class="btn hot">Votar</button>' +
+          '</div>';
+      }
+    }
+
+    function votarAhora(puntaje) {
+      const quien = enEscena();
+      if (!quien || !puntaje) return;
+      const cuerpo = document.getElementById('votacion-cuerpo');
+      cuerpo.innerHTML = '<div style="font-size:13px;color:var(--muted)">Enviando voto…</div>';
+      google.script.run
+        .withSuccessHandler((res) => {
+          if (!res || !res.ok) {
+            cuerpo.innerHTML = '<div style="font-size:13px;color:#FFC9A3">' + ((res && res.error) || 'No se pudo votar.') + '</div>';
+            setTimeout(() => { firmaVoto = ''; renderVotacion(); }, 2500);
+            return;
+          }
+          guardarVoto(quien.id, res.puntaje);
+          cargarDatos();
+        })
+        .withFailureHandler(() => {
+          cuerpo.innerHTML = '<div style="font-size:13px;color:#FFC9A3">Error de conexión.</div>';
+          setTimeout(() => { firmaVoto = ''; renderVotacion(); }, 2000);
+        })
+        .votar(quien.id, puntaje, dispositivo());
+    }
+
+    function renderTabla() {
+      const bloque = document.getElementById('bloque-tabla');
+      if (!bloque || MODO_INICIAL === 'cabina') return;
+      const r = rankingGlobal || [];
+      if (!r.length || !votacionAbierta()) { bloque.classList.add('oculto'); return; }
+      bloque.classList.remove('oculto');
+      document.getElementById('tabla-noche').innerHTML = r.slice(0, 5).map((p, i) => (
+        '<div class="q">' +
+          '<div class="pos" style="color:#FFB74D">' + (i + 1) + '</div>' +
+          '<div style="min-width:0">' +
+            '<div class="nm">' + escapeHtml(p.nombre) + '</div>' +
+            '<div class="song">' + escapeHtml(p.cancion) + '</div>' +
+          '</div>' +
+          '<div style="margin-left:auto;text-align:right">' +
+            '<div style="font-family:Anton;font-size:18px;color:#FFB74D">' + p.promedio + '</div>' +
+            '<div style="font-size:10px;color:var(--muted)">' + p.votos + ' votos</div>' +
+          '</div>' +
+        '</div>'
+      )).join('');
+    }
+
+    function renderStrip() {
+      const el = document.getElementById('strip-votacion');
+      if (!el || MODO_INICIAL !== 'cabina') return;
+      const gan = (sorteoGlobal && sorteoGlobal.ganadores) || [];
+      const total = (configGlobal.premios || []).length;
+      let html = '';
+      if (total) {
+        html += '<span style="border:1px solid #5A3A16;background:rgba(255,183,77,.08);color:#FFB74D;' +
+          'padding:4px 9px;border-radius:999px">Premios sorteados ' + gan.length + '/' + total + '</span>';
+      }
+      el.innerHTML = html;
+      el.style.display = html ? 'flex' : 'none';
+    }
+
+    // ============================================================ SORTEO
+    function sorteoTerminado() {
+      const total = (configGlobal.premios || []).length;
+      const gan = (sorteoGlobal && sorteoGlobal.ganadores) || [];
+      return total > 0 && gan.length >= total;
+    }
+
+    function renderGanadoresPublico() {
+      if (MODO_INICIAL === 'cabina') return;
+      const bloque = document.getElementById('bloque-ganadores');
+      const cont = document.getElementById('lista-ganadores');
+      if (!bloque || !cont) return;
+      const gan = (sorteoGlobal && sorteoGlobal.ganadores) || [];
+      if (!gan.length) { bloque.classList.add('oculto'); return; }
+
+      const firma = gan.map(g => [g.premio, g.nombre, g.mesa].join('~')).join('|');
+      if (firma === firmaGanadores) { bloque.classList.remove('oculto'); return; }
+      firmaGanadores = firma;
+
+      cont.innerHTML = gan.map((g, i) => (
+        '<div class="w">' +
+          '<div class="n">' + (i + 1) + '°</div>' +
+          '<div><div class="p">' + escapeHtml(g.premio) + '</div>' +
+            '<div class="g">' + escapeHtml(g.nombre) + (g.mesa ? ' · Mesa ' + escapeHtml(g.mesa) : '') + '</div>' +
+          '</div>' +
+        '</div>'
+      )).join('');
+      bloque.classList.remove('oculto');
+    }
+
+    function abrirSorteo() {
+      document.getElementById('modal-sorteo').classList.add('show');
+      document.getElementById('cfg-escala').value = String(configGlobal.escala || 10);
+      document.getElementById('cfg-min').value = configGlobal.minVotos || 3;
+      document.getElementById('cfg-premios').value = (configGlobal.premios || []).length || 4;
+      document.getElementById('cfg-votacion').value = configGlobal.votacion || 'CERRADA';
+      document.getElementById('cfg-nombre').value = configGlobal.nombreShow || 'SUBÍ';
+      renderNombresPremios();
+      renderSorteo();
+    }
+
+    function cerrarSorteo() { document.getElementById('modal-sorteo').classList.remove('show'); }
+
+    function renderNombresPremios() {
+      const n = Math.min(Math.max(Number(document.getElementById('cfg-premios').value) || 4, 1), 6);
+      const actuales = configGlobal.premios || [];
+      let html = '';
+      for (let i = 0; i < n; i++) {
+        html += '<div><label style="margin-top:0">Premio ' + (i + 1) + '</label>' +
+          '<input type="text" data-premio-nombre="' + i + '" maxlength="40" value="' + escapeHtml(actuales[i] || '') +
+          '" placeholder="Ej: Cerveza"></div>';
+      }
+      document.getElementById('cfg-nombres').innerHTML = html;
+    }
+
+    function renderSorteo() {
+      const premios = configGlobal.premios || [];
+      const gan = (sorteoGlobal && sorteoGlobal.ganadores) || [];
+      const restantes = Math.max(premios.length - gan.length, 0);
+
+      let h = '';
+      premios.forEach((nombre, i) => {
+        const g = gan[i];
+        h += '<div class="premio">' +
+          '<div style="min-width:0">' +
+            '<div class="p">' + escapeHtml(nombre) + '</div>' +
+            (g
+              ? '<div class="g">🏆 ' + escapeHtml(g.nombre) + (g.mesa ? ' · Mesa ' + escapeHtml(g.mesa) : '') + '</div>' +
+                '<div class="d">' + escapeHtml(g.cancion) + '</div>'
+              : '<div class="sin">sin sortear</div>') +
+          '</div>' +
+          (g ? '' : '<button data-sortear="1" class="btn win">🎲 Sortear</button>') +
+        '</div>';
+      });
+      h += '<div style="font-size:11px;color:#7E748F;margin-top:4px">Anotados en la noche: ' +
+        ((sorteoGlobal && sorteoGlobal.candidatos) || 0) + ' · quedan ' + restantes + ' premio(s)</div>';
+      document.getElementById('lista-premios').innerHTML = h;
+
+      const cont = document.getElementById('lista-ranking');
+      const r = rankingGlobal || [];
+      const titulo = document.getElementById('titulo-ranking');
+      if (!votacionAbierta()) {
+        if (titulo) titulo.style.display = 'none';
+        cont.innerHTML = '';
+        return;
+      }
+      if (titulo) titulo.style.display = '';
+      if (!r.length) {
+        cont.innerHTML = '<div style="font-size:12px;color:#7E748F">Todavía no hay puntajes cargados.</div>';
+        return;
+      }
+      cont.innerHTML = r.slice(0, 10).map((p, i) => (
+        '<div class="rank">' +
+          '<div style="min-width:0">' +
+            '<div class="n">' + (i + 1) + '° ' + escapeHtml(p.nombre) +
+              (p.mesa ? ' <span class="s">Mesa ' + escapeHtml(p.mesa) + '</span>' : '') + '</div>' +
+            '<div class="s">' + escapeHtml(p.cancion) + '</div>' +
+          '</div>' +
+          '<div class="v">' + p.promedio + '</div>' +
+        '</div>'
+      )).join('');
+    }
+
+    function sortear() {
+      const ruleta = document.getElementById('ruleta');
+      ruleta.classList.remove('oculto');
+      document.getElementById('ruleta-premio').textContent = 'Sorteando…';
+      document.getElementById('ruleta-nombre').textContent = '🎲';
+      document.getElementById('ruleta-detalle').textContent = '';
+
+      google.script.run
+        .withSuccessHandler((res) => {
+          if (!res || !res.ok) {
+            ruleta.classList.add('oculto');
+            document.getElementById('lista-premios').insertAdjacentHTML('afterbegin',
+              '<div style="font-size:12px;color:#FFC9A3;margin-bottom:8px">' + ((res && res.error) || 'No se pudo sortear.') + '</div>');
+            return;
+          }
+          const pool = (res.pool && res.pool.length) ? res.pool : [res.ganador.nombre];
+          document.getElementById('ruleta-premio').textContent = res.premio;
+          let i = 0, vueltas = 0;
+          const t = setInterval(() => {
+            document.getElementById('ruleta-nombre').textContent = pool[i % pool.length];
+            i++; vueltas++;
+            if (vueltas > 22) {
+              clearInterval(t);
+              document.getElementById('ruleta-nombre').textContent = '🏆 ' + res.ganador.nombre;
+              document.getElementById('ruleta-detalle').textContent =
+                (res.ganador.mesa ? 'Mesa ' + res.ganador.mesa + ' · ' : '') + res.ganador.cancion +
+                (res.premiosRestantes ? ' · quedan ' + res.premiosRestantes : ' · último premio');
+              cargarDatos();
+            }
+          }, 70);
+        })
+        .withFailureHandler(() => { ruleta.classList.add('oculto'); })
+        .sortearPremio();
+    }
+
+    function guardarAjustesUI() {
+      const nombres = [].slice.call(document.querySelectorAll('[data-premio-nombre]')).map(function (i) { return i.value; });
+      const payload = {
+        escala: Number(document.getElementById('cfg-escala').value),
+        minVotos: Number(document.getElementById('cfg-min').value),
+        premios: Number(document.getElementById('cfg-premios').value),
+        nombresPremios: nombres,
+        votacion: document.getElementById('cfg-votacion').value,
+        nombreShow: document.getElementById('cfg-nombre').value
+      };
+      const msg = document.getElementById('cfg-msg');
+      msg.textContent = 'Guardando…';
+      google.script.run
+        .withSuccessHandler((res) => {
+          msg.textContent = (res && res.ok) ? '✓ Guardado' : 'No se pudo guardar';
+          const nuevo = (document.getElementById('cfg-nombre').value || 'SUBÍ').trim().toUpperCase();
+          document.querySelectorAll('.brandblock h1').forEach(function (h) { h.textContent = nuevo; });
+          document.title = nuevo;
+          cargarDatos();
+        })
+        .withFailureHandler(() => { msg.textContent = 'Error de conexión'; })
+        .guardarAjustes(payload);
+    }
+
+    // ============================================================ CERRAR SHOW
+    function abrirModalCerrar() {
+      const total = pedidosGlobal.length;
+      document.getElementById('texto-cerrar').innerHTML =
+        'Se van a archivar <b style="color:#F5F3FF">' + total + '</b> pedidos en la pestaña Historial y la lista queda vacía para el próximo show.' +
+        '<br><br><span style="color:#FFB74D;font-size:12px">Esta acción no se puede deshacer desde la app.</span>';
+      document.getElementById('cerrar-msg').textContent = '';
+      document.getElementById('modal-cerrar').classList.add('show');
+    }
+
+    function cerrarModalCerrar() { document.getElementById('modal-cerrar').classList.remove('show'); }
+
+    function confirmarCerrarShow() {
+      const msg = document.getElementById('cerrar-msg');
+      msg.textContent = 'Cerrando…';
+      google.script.run
+        .withSuccessHandler((res) => {
+          if (!res || !res.ok) { msg.textContent = (res && res.error) || 'No se pudo cerrar.'; return; }
+          msg.innerHTML = '✓ Show cerrado: ' + res.canciones + ' canciones, ' + res.participantes + ' participantes.';
+          setTimeout(() => { document.getElementById('modal-cerrar').classList.remove('show'); }, 2800);
+          cargarDatos();
+        })
+        .withFailureHandler(() => { msg.textContent = 'Error de conexión.'; })
+        .cerrarShow();
+    }
+
+    function renderExtras() {
+      renderVotacion();
+      renderTabla();
+      renderStrip();
+      renderGanadoresPublico();
+      const modal = document.getElementById('modal-sorteo');
+      if (modal && modal.classList.contains('show')) renderSorteo();
+    }
+
+    document.addEventListener('click', (ev) => {
+      const v = ev.target.closest('[data-voto]');
+      if (v) {
+        let val = v.getAttribute('data-voto');
+        if (val === 'slider') {
+          const s = document.getElementById('slider-voto');
+          val = s ? s.value : 0;
+        }
+        votarAhora(Number(val));
+        return;
+      }
+      if (ev.target.closest('[data-sortear]')) sortear();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { cerrarQRPublico(); cerrarModalQRs(); cerrarCatalogo(); cerrarSorteo(); }
+    });
+
+    document.getElementById('cfg-premios').addEventListener('input', renderNombresPremios);
+
+    function escapeHtml(text) {
+      if (text === null || text === undefined) return '';
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+  </script>
+</body>
+</html>
