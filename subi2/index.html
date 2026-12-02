@@ -256,6 +256,12 @@
                    "guardarAjustes", "sortearPremio", "cerrarShow", "limpiarListos"];
   var seq = 0;
 
+  // La cabina sigue viviendo en Apps Script (usa acciones que la página estática no expone):
+  // si entra con ?modo=cabina, se lo manda para allá y acá no se dibuja nada.
+  if (new URLSearchParams(location.search).get("modo") === "cabina") {
+    window.location.replace(EXEC + "?modo=cabina");
+  }
+
   function ejecutar(nombre, args, ok, fail) {
     var cb = "__subi_cb" + (++seq) + "_" + Math.floor(Math.random() * 1e6);
     var hecho = false;
