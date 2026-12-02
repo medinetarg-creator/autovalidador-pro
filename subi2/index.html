@@ -245,16 +245,23 @@
   <noscript><p style="padding:16px;font:15px Inter,sans-serif">Necesitás JavaScript activado para anotarte.</p></noscript>
 
   <script>
-/* ================= PUENTE A APPS SCRIPT (JSONP) =================
+/* ================= PUENTE A APPS SCRIPT =================
    Reemplaza a google.script.run dentro de la página estática. Cada llamada pide al /exec
    `?action=<función>&a=<argumentos JSON>&cb=<callback>`, que responde `cb({...})`.
-   Se usa <script src> a propósito: no hay CORS de por medio y anda en cualquier navegador.
+
+   Transporte: primero `fetch` (Apps Script responde Access-Control-Allow-Origin: *), y si el
+   navegador lo bloquea se reintenta con <script src>, que no pasa por CORS. Los dos caminos
+   apuntan al mismo endpoint; el segundo existe porque hay teléfonos con bloqueadores que
+   cortan las inyecciones de <script> y otros que cortan fetch.
+
    El backend sólo acepta obtenerDatos / agregarPedido / votar (ACCIONES_PUBLICAS). */
 (function () {
   var EXEC = "https://script.google.com/macros/s/AKfycbzaal32iuShS3iQJ0aNJfzTUPPOqqwaMid5sQZfUv6JOxGBwKF6fQS6X5QPZRSXubCz/exec";
   var FUNCIONES = ["obtenerDatos", "agregarPedido", "votar", "cambiarEstado", "eliminarPedido",
                    "guardarAjustes", "sortearPremio", "cerrarShow", "limpiarListos"];
   var seq = 0;
+  var DIAG = (new URLSearchParams(location.search).get("debug") === "1");
+  var errores = [];
 
   // La cabina sigue viviendo en Apps Script (usa acciones que la página estática no expone):
   // si entra con ?modo=cabina, se lo manda para allá y acá no se dibuja nada.
@@ -262,24 +269,57 @@
     window.location.replace(EXEC + "?modo=cabina");
   }
 
+  function anotar(txt) {
+    errores.push(txt);
+    if (!DIAG) return;
+    var caja = document.getElementById("__subi_diag");
+    if (!caja) {
+      caja = document.createElement("div");
+      caja.id = "__subi_diag";
+      caja.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:9999;background:#3b0d16;" +
+        "color:#ffd7dd;font:11px/1.4 monospace;padding:8px 10px;white-space:pre-wrap;max-height:35%;overflow:auto";
+      (document.body || document.documentElement).appendChild(caja);
+    }
+    caja.textContent = errores.join("\n");
+  }
+
+  function desenvolver(txt) {
+    var i = txt.indexOf("("), j = txt.lastIndexOf(")");
+    if (i < 0 || j < 0) throw new Error("respuesta inesperada");
+    return JSON.parse(txt.slice(i + 1, j));
+  }
+
   function ejecutar(nombre, args, ok, fail) {
     var cb = "__subi_cb" + (++seq) + "_" + Math.floor(Math.random() * 1e6);
+    var url = EXEC + "?action=" + encodeURIComponent(nombre) +
+              "&a=" + encodeURIComponent(JSON.stringify(args)) +
+              "&cb=" + cb + "&_=" + Date.now();
     var hecho = false;
     function concluir(res, error) {
       if (hecho) return;
       hecho = true;
       try { delete window[cb]; } catch (e) { window[cb] = undefined; }
-      if (error) { if (typeof fail === "function") fail(error); return; }
+      if (error) { anotar(nombre + ": " + error.message); if (typeof fail === "function") fail(error); return; }
       if (typeof ok === "function") ok(res);
     }
-    window[cb] = function (res) { concluir(res, null); };
-    var s = document.createElement("script");
-    s.src = EXEC + "?action=" + encodeURIComponent(nombre) +
-            "&a=" + encodeURIComponent(JSON.stringify(args)) +
-            "&cb=" + cb + "&_=" + Date.now();
-    s.onerror = function () { concluir(null, new Error("sin conexión")); };
-    document.head.appendChild(s);
-    setTimeout(function () { concluir(null, new Error("sin respuesta")); }, 25000);
+
+    // 1) fetch con CORS abierto
+    fetch(url, { credentials: "omit", cache: "no-store" })
+      .then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.text();
+      })
+      .then(function (txt) { concluir(desenvolver(txt), null); })
+      .catch(function (e1) {
+        anotar(nombre + ": fetch falló (" + e1.message + "); reintento por <script>");
+        // 2) fallback: <script src>, no pasa por CORS
+        window[cb] = function (res) { concluir(res, null); };
+        var s = document.createElement("script");
+        s.src = url;
+        s.onerror = function () { concluir(null, new Error("el navegador bloqueó la conexión")); };
+        document.head.appendChild(s);
+        setTimeout(function () { concluir(null, new Error("sin respuesta en 25s")); }, 25000);
+      });
   }
 
   function Runner() {
