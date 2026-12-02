@@ -269,8 +269,13 @@
   var seq = 0;
   var PARAMS = new URLSearchParams(location.search);
   var DIAG = (PARAMS.get("debug") === "1");
-  var ES_CABINA = (PARAMS.get("modo") === "cabina");
+  var ES_CABINA = (PARAMS.get("modo") === "cabina") ||
+                  !!document.documentElement.getAttribute("data-cabina");   // cabina.html
   var CLAVE = (PARAMS.get("k") || "");          // clave del animador (va en el link, no en el archivo)
+  try {
+    if (CLAVE) localStorage.setItem("subi_cabina_k", CLAVE);           // la recuerda para la próxima
+    else if (ES_CABINA) CLAVE = localStorage.getItem("subi_cabina_k") || "";
+  } catch (e) {}
   var errores = [];
 
   // Sin clave, la cabina se dibuja igual (para no dejar la pantalla en blanco) pero las acciones
