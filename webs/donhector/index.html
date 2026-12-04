@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0a0a0b">
 <meta property="og:title" content="El Buffet de Don Héctor · pizzería de barrio">
 <meta property="og:description" content="Pizza al molde desde 2017. Martes a domingo de 19.30 a 23.30. Temperley y Lomas de Zamora.">
-<meta property="og:image" content="assets/hero.jpg">
+<meta property="og:image" content="https://autovalidapro.com.ar/webs/donhector/assets/horno.jpg">
 <link rel="icon" href="assets/logo-instagram.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -70,38 +70,43 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .carrito-btn .badge.on{transform:scale(1)}
 
 /* portada */
-.hero{padding:132px 0 0;position:relative;overflow:hidden}
-.hero::before{content:"";position:absolute;inset:-160px -10% auto;height:760px;pointer-events:none;
-  background:radial-gradient(60% 55% at 26% 34%,#f2b7311f,transparent 70%);
-  animation:aliento 11s ease-in-out infinite alternate}
-@keyframes aliento{from{opacity:.5;transform:scale(1)}to{opacity:1;transform:scale(1.08)}}
-.hero .wrap{display:grid;grid-template-columns:1.02fr .98fr;gap:52px;align-items:center;position:relative}
-.marca-hero{display:flex;align-items:center;gap:14px;margin-bottom:26px}
-.marca-hero svg{width:52px;height:52px;flex:0 0 auto}
-.marca-hero .n{display:block;font:400 15px/1.2 var(--display);letter-spacing:.16em;text-transform:uppercase}
-.marca-hero .s{display:block;color:var(--crema-2);font-size:12.5px;margin-top:4px}
-h1{margin:0;font:400 clamp(58px,7.4vw,104px)/.86 var(--display);letter-spacing:.005em;text-transform:uppercase}
-h1 .oro{display:block;color:var(--oro);font-size:.52em;letter-spacing:.14em;margin-top:.34em}
-.lema{margin:26px 0 0;max-width:33ch;color:var(--crema-2);font-size:16.5px}
+.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:flex-end;
+  overflow:hidden;isolation:isolate;padding:0}
+.hero .fondo{position:absolute;inset:-3%;z-index:-2}
+.hero .fondo img{width:100%;height:100%;object-fit:cover;object-position:50% 42%;
+  animation:respirar 34s ease-in-out infinite alternate}
+@keyframes respirar{from{transform:scale(1.02)}to{transform:scale(1.12)}}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:
+    linear-gradient(90deg,rgba(10,10,11,.94) 0%,rgba(10,10,11,.86) 30%,rgba(10,10,11,.45) 62%,rgba(10,10,11,.62) 100%),
+    linear-gradient(0deg,rgba(10,10,11,.96) 0%,rgba(10,10,11,.25) 32%,rgba(10,10,11,0) 62%)}
+.hero .wrap{display:grid;grid-template-columns:1.12fr .88fr;gap:44px;align-items:end;
+  padding:150px 0 96px;position:relative}
+.marca-hero{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.marca-hero svg{width:44px;height:44px;flex:0 0 auto}
+.marca-hero .n{display:block;font:400 14px/1.2 var(--display);letter-spacing:.16em;text-transform:uppercase}
+.marca-hero .s{display:block;color:var(--oro);font-size:11.5px;letter-spacing:.18em;
+  text-transform:uppercase;margin-top:5px}
+h1{margin:0;font:400 clamp(54px,7.2vw,108px)/.9 var(--display);letter-spacing:.005em;text-transform:uppercase}
+h1 .oro{display:block;color:var(--oro);font-size:.62em;letter-spacing:.1em;margin-top:.2em}
+.lema{margin:20px 0 0;max-width:34ch;color:#e6dfd2;font-size:17px}
 .lema em{font-family:var(--firma);font-style:italic;color:var(--crema)}
-.acciones{display:flex;flex-wrap:wrap;gap:12px;margin:30px 0 0}
-.fichas{display:flex;flex-wrap:wrap;gap:9px 22px;margin:34px 0 0;padding:20px 0 0;list-style:none;
-  border-top:1px solid var(--linea)}
-.fichas li{font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--crema-2)}
-.foto-hero{position:relative;border-radius:var(--r);overflow:hidden;aspect-ratio:4/5;
-  background:var(--carbon);box-shadow:0 40px 80px -50px #000}
-.foto-hero img{width:100%;height:100%;object-fit:cover;
-  transform:scale(1.06) translateY(var(--py,0px));transition:transform .1s linear;
-  animation:entrar 1.6s cubic-bezier(.16,1,.3,1) both}
-@keyframes entrar{from{transform:scale(1.14)}to{transform:scale(1.06)}}
-.foto-hero::after{content:"";position:absolute;inset:auto 0 0;height:52%;pointer-events:none;
-  background:linear-gradient(to top,#0a0a0bee,#0a0a0b00)}
-.foto-hero .pie{position:absolute;left:22px;right:22px;bottom:20px;z-index:2}
-.foto-hero .pie .t{font:400 21px/1 var(--display);letter-spacing:.1em;text-transform:uppercase}
-.foto-hero .pie .d{color:var(--crema-2);font-size:12.5px;margin-top:7px}
+.acciones{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 0}
+.fichas{display:flex;flex-wrap:wrap;gap:9px 22px;margin:26px 0 0;padding:18px 0 0;list-style:none;
+  border-top:1px solid rgba(247,242,231,.16)}
+.fichas li{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:#b7b0a3}
+.reel{position:relative;justify-self:end;align-self:end;width:min(330px,100%);
+  border-radius:16px;overflow:hidden;border:1px solid rgba(247,242,231,.16);background:#000;
+  aspect-ratio:9/14;box-shadow:0 34px 70px -34px #000}
+.reel video{width:100%;height:100%;object-fit:cover;display:block}
+.reel::after{content:"";position:absolute;inset:auto 0 0;height:45%;pointer-events:none;
+  background:linear-gradient(to top,rgba(10,10,11,.92),rgba(10,10,11,0))}
+.reel .pie{position:absolute;inset:auto 0 0;z-index:2;padding:16px 18px 15px}
+.reel .pie .t{font:400 19px/1 var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--oro)}
+.reel .pie .d{color:#cfc8ba;font-size:12.5px;margin-top:6px}
 
 /* cinta */
-.cinta{margin-top:66px;border-block:1px solid var(--linea);overflow:hidden;background:var(--carbon);padding:15px 24px}
+.cinta{margin:0;border-block:1px solid var(--linea);overflow:hidden;background:var(--carbon);padding:15px 24px}
 .tira{display:flex;width:max-content;animation:correr 34s linear infinite}
 .tira span{font:400 19px/1 var(--display);letter-spacing:.22em;text-transform:uppercase;
   color:var(--crema-2);padding:0 26px;white-space:nowrap}
@@ -322,7 +327,7 @@ footer a:hover{color:var(--oro)}
   .rev{opacity:1;transform:none}
 }
 @media (max-width:1080px){
-  .hero .wrap{gap:34px}
+  .hero .wrap{gap:34px;padding:140px 0 80px}
   .ofertas{grid-template-columns:repeat(2,1fr)}
   .sucursales{grid-template-columns:1fr 1fr}
 }
@@ -332,10 +337,12 @@ footer a:hover{color:var(--oro)}
   .marca .n{overflow:hidden;text-overflow:ellipsis}
   .barra nav{flex:0 0 auto}
   .barra nav a:not(.btn){display:none}
-  .hero{padding-top:112px}
-  .hero .wrap{grid-template-columns:1fr;gap:30px}
-  .foto-hero{max-width:520px}
-  h1{font-size:clamp(52px,12vw,84px)}
+  .hero{min-height:0}
+  .hero .wrap{grid-template-columns:1fr;gap:26px;padding:110px 0 34px;align-items:start}
+  .marca-hero{display:none}
+  .reel{justify-self:start;width:min(200px,46%)}
+  .fichas{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;margin-top:22px}
+  h1{font-size:clamp(46px,12vw,74px)}
   .carta{grid-template-columns:1fr}
   .grupo.ancho .lista{grid-template-columns:1fr}
   .original{flex-direction:column;align-items:flex-start}
@@ -394,6 +401,9 @@ footer a:hover{color:var(--oro)}
 
 <main id="top">
 <section class="hero">
+  <div class="fondo">
+    <img src="assets/horno.jpg?v=1" alt="Pizza de muzzarella saliendo del horno de barra, con la masa dorada y la muzza todavía burbujeando" width="1600" height="1986">
+  </div>
   <div class="wrap">
     <div class="texto">
       <div class="marca-hero rev">
@@ -421,24 +431,25 @@ footer a:hover{color:var(--oro)}
         <li>Catering para eventos</li>
       </ul>
     </div>
-    <div class="foto-hero rev" style="--d:120ms">
-      <img src="assets/hero.jpg?v=2" alt="Dos porciones de muzzarella recién cortadas, con la salsa y el orégano" width="820" height="1025">
+    <div class="reel rev" style="--d:200ms">
+      <video src="assets/reel.mp4?v=1" poster="assets/reel.jpg?v=1" autoplay muted loop playsinline
+             preload="metadata" aria-label="La muzza de Don Héctor recién salida del horno, con el queso estirándose"></video>
       <div class="pie">
         <div class="t">La muzza de todos los días</div>
         <div class="d">Masa alta, mucha muzza y orégano por arriba</div>
       </div>
     </div>
   </div>
-
-  <div class="cinta" aria-hidden="true">
-    <div class="tira">
-      <span>Pizza al molde <i>·</i></span><span>Empanadas <i>·</i></span><span>Picadas <i>·</i></span>
-      <span>Hamburguesas <i>·</i></span><span>Catering <i>·</i></span><span>Desde 2017 <i>·</i></span>
-      <span>Pizza al molde <i>·</i></span><span>Empanadas <i>·</i></span><span>Picadas <i>·</i></span>
-      <span>Hamburguesas <i>·</i></span><span>Catering <i>·</i></span><span>Desde 2017 <i>·</i></span>
-    </div>
-  </div>
 </section>
+
+<div class="cinta" aria-hidden="true">
+  <div class="tira">
+    <span>Pizza al molde <i>·</i></span><span>Empanadas <i>·</i></span><span>Picadas <i>·</i></span>
+    <span>Hamburguesas <i>·</i></span><span>Catering <i>·</i></span><span>Desde 2017 <i>·</i></span>
+    <span>Pizza al molde <i>·</i></span><span>Empanadas <i>·</i></span><span>Picadas <i>·</i></span>
+    <span>Hamburguesas <i>·</i></span><span>Catering <i>·</i></span><span>Desde 2017 <i>·</i></span>
+  </div>
+</div>
 
 <section id="promos" class="wrap">
   <div class="cabeza rev">
@@ -969,10 +980,6 @@ mirar();
 
 addEventListener("scroll", () => {
   $("barra").classList.toggle("fija", scrollY > 12);
-  const foto = document.querySelector(".foto-hero");
-  if (foto && !matchMedia("(prefers-reduced-motion:reduce)").matches){
-    foto.style.setProperty("--py", Math.min(scrollY * .06, 46).toFixed(1) + "px");
-  }
 }, {passive:true});
 </script>
 </body>
