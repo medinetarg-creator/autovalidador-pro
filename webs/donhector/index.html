@@ -567,11 +567,10 @@ footer a:hover{color:var(--oro)}
 const WSP = "5491164154443";
 
 /* Si querés manejar los precios desde la planilla de Google:
-   La planilla vive en Drive como .xlsx (id 1C-aw3J-TlE3VMXTTDiGldYvK9lv-Oisd), compartida como
-   "cualquiera con el enlace · lector". Como un .xlsx no se puede "publicar en la web", se lee por
-   /export?format=csv con el gid de la hoja "Precios" (1062456412).
-   Si se vuelve a subir el archivo y cambia el id o el gid, hay que actualizar la línea de abajo. */
-const HOJA_CSV = "https://docs.google.com/spreadsheets/d/1C-aw3J-TlE3VMXTTDiGldYvK9lv-Oisd/export?format=csv&gid=1062456412";
+   La planilla es una HOJA NATIVA de Google (id 1sgfsXbdJk2V_Mk4EtJIHQBVEWbEtQoNqHMbWsmBDwjA),
+   compartida como "cualquiera con el enlace · lector". Se lee por /export?format=csv con el gid de la
+   hoja "Precios" (1062456412). Al ser nativa el id no cambia nunca más: editar la hoja alcanza. */
+const HOJA_CSV = "https://docs.google.com/spreadsheets/d/1sgfsXbdJk2V_Mk4EtJIHQBVEWbEtQoNqHMbWsmBDwjA/export?format=csv&gid=1062456412";
 
 const HORARIOS = [["Martes a domingo", "19.30 a 23.30"], ["Lunes", "cerrado"]];
 
