@@ -95,9 +95,11 @@ h1 .oro{display:block;color:var(--oro);font-size:.62em;letter-spacing:.1em;margi
 .fichas{display:flex;flex-wrap:wrap;gap:9px 22px;margin:26px 0 0;padding:18px 0 0;list-style:none;
   border-top:1px solid rgba(247,242,231,.16)}
 .fichas li{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:#b7b0a3}
+.reels{display:flex;gap:16px;justify-self:end;align-self:end;align-items:flex-end}
 .reel{position:relative;justify-self:end;align-self:end;width:min(330px,100%);
   border-radius:16px;overflow:hidden;border:1px solid rgba(247,242,231,.16);background:#000;
   aspect-ratio:9/14;box-shadow:0 34px 70px -34px #000}
+.reel.secundario{display:none}
 .reel video{width:100%;height:100%;object-fit:cover;display:block}
 .reel::after{content:"";position:absolute;inset:auto 0 0;height:45%;pointer-events:none;
   background:linear-gradient(to top,rgba(10,10,11,.92),rgba(10,10,11,0))}
@@ -343,7 +345,12 @@ footer a:hover{color:var(--oro)}
   .hero{min-height:0}
   .hero .wrap{grid-template-columns:1fr;gap:26px;padding:110px 0 34px;align-items:start}
   .marca-hero{display:none}
-  .reel{justify-self:start;width:min(200px,46%)}
+  .reels{justify-self:stretch;width:100%;gap:10px;align-items:stretch}
+  .reel{justify-self:auto;width:auto;flex:1 1 0;min-width:0;aspect-ratio:9/15}
+  .reel.secundario{display:block}
+  .reel .pie{padding:12px 12px 11px}
+  .reel .pie .t{font-size:14px;letter-spacing:.06em}
+  .reel .pie .d{display:none}
   .fichas{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;margin-top:22px}
   h1{font-size:clamp(46px,12vw,74px)}
   .carta{grid-template-columns:1fr}
@@ -434,12 +441,21 @@ footer a:hover{color:var(--oro)}
         <li>Catering para eventos</li>
       </ul>
     </div>
-    <div class="reel rev" style="--d:200ms">
-      <video src="assets/reel.mp4?v=1" poster="assets/reel.jpg?v=1" autoplay muted loop playsinline
-             preload="metadata" aria-label="La muzza de Don Héctor recién salida del horno, con el queso estirándose"></video>
-      <div class="pie">
-        <div class="t">La muzza de todos los días</div>
-        <div class="d">Masa alta, mucha muzza y orégano por arriba</div>
+    <div class="reels rev" style="--d:200ms">
+      <div class="reel">
+        <video src="assets/reel.mp4?v=1" poster="assets/reel.jpg?v=1" autoplay muted loop playsinline
+               preload="metadata" aria-label="La muzza de Don Héctor recién salida del horno, con el queso estirándose"></video>
+        <div class="pie">
+          <div class="t">La muzza de todos los días</div>
+          <div class="d">Masa alta, mucha muzza y orégano por arriba</div>
+        </div>
+      </div>
+      <div class="reel secundario">
+        <video src="assets/reel2.mp4?v=1" poster="assets/reel2.jpg?v=1" autoplay muted loop playsinline
+               preload="metadata" aria-label="La hamburguesa de Don Héctor con cheddar y panceta"></video>
+        <div class="pie">
+          <div class="t">La burger de la casa</div>
+        </div>
       </div>
     </div>
   </div>
