@@ -711,7 +711,7 @@ CARTA.forEach(g => {
 function pintarPromos(){ $("promos-lista").innerHTML = PROMOS.filter(p => !p.oculto).map((p,i) => {
   const id = "promo-" + slug(p.n);
   return '<article class="promo rev" style="--d:' + (i*70) + 'ms">' +
-    '<div class="arte"><img src="assets/' + p.img + '?v=4" alt="' + p.n + ': ' + p.d + '" loading="lazy"></div>' +
+    '<div class="arte"><img src="assets/' + p.img + '?v=5" alt="' + p.n + ': ' + p.d + '" loading="lazy"></div>' +
     '<div class="txt">' +
       '<div class="v">' + plata(p.v) + '</div>' +
       '<div class="pie">' +
