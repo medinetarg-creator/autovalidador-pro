@@ -692,7 +692,7 @@ CARTA.forEach(g => {
     Array.isArray(it) ? {id:g.id+"-"+slug(it[0]), n:it[0], v:it[1], d:it[2]||"", extra:!!it[3]} : it);
 });
 
-function pintarPromos(){ $("promos-lista").innerHTML = PROMOS.map((p,i) => {
+function pintarPromos(){ $("promos-lista").innerHTML = PROMOS.filter(p => !p.oculto).map((p,i) => {
   const id = "promo-" + slug(p.n);
   return '<article class="promo rev" style="--d:' + (i*70) + 'ms">' +
     '<div class="arte"><img src="assets/' + p.img + '?v=4" alt="' + p.n + ': ' + p.d + '" loading="lazy"></div>' +
@@ -911,9 +911,11 @@ async function leerPlanilla(){
     let tocadas = 0;
     PROMOS.forEach(pr => {
       const m = mapa.get(slug(pr.n)) || mapa.get("promo-" + slug(pr.n));
-      if (m && m.v){ pr.v = m.v; tocadas++; }
+      if (!m) return;
+      if (m.v){ pr.v = m.v; tocadas++; }
+      pr.oculto = m.oculto;   /* «Disponible: No» en la planilla saca el combo de la web */
     });
-    if (tocadas){
+    if (tocadas || PROMOS.some(pr => pr.oculto)){
       pintarPromos();
       document.querySelectorAll("#promos-lista .rev").forEach(el => el.classList.add("visto"));
     }
