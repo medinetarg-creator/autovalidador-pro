@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AutoValidador Pro — Procesá miles de CUIL en una jornada (ARCA + SSSalud)</title>
-<meta name="description" content="Automatización de validaciones para equipos comerciales de salud: verificá miles de CUIL en una jornada, sin ampliar tu equipo. Aportes en ARCA y cobertura en SSSalud y los resultados quedan en una planilla de Google Sheets. Probá 20 casos gratis, sin clave.">
+<title>AutoValidador Pro — Verificador de aportes · miles de CUIL en una jornada (ARCA)</title>
+<meta name="description" content="Automatización de validaciones para equipos comerciales de salud: verificá miles de CUIL en una jornada, sin ampliar tu equipo. Verificador de aportes en ARCA y los resultados quedan en una planilla de Google Sheets. Probá 20 casos gratis, sin clave.">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="icono-192.png">
 <link rel="apple-touch-icon" href="icono-192.png">
@@ -494,7 +494,6 @@
     body{font-size:16px}
     .wrap,.nav-in{padding-left:18px;padding-right:18px}
     .acciones .btn,.descargas .btn{width:100%;justify-content:center}
-    .hud table .col-cob{display:none}
     table.filas th,table.filas td{padding-left:10px;padding-right:10px}
     .packs .pack{padding:24px 20px}
     .pasos{grid-template-columns:1fr}
@@ -528,15 +527,16 @@
     <div class="wrap">
       <div class="hero-in">
         <div class="copy">
-          <span class="kicker"><i></i> ARCA + SSSalud · sin captcha</span>
+          <span class="kicker"><i></i> Verificador de aportes · ARCA · sin captcha</span>
           <h1>
             <span class="l"><span>Dejá de perder</span></span>
             <span class="l"><span>horas verificando</span></span>
             <span class="l"><span><em>CUIL</em></span></span>
           </h1>
           <p class="sub">
-            AutoValidador Pro chequea <b>aportes en ARCA</b> y <b>cobertura en SSSalud</b> solo, sin captcha
-            ni tipeo, y escribe los resultados en una planilla de Google Sheets que te dejamos armada.
+            AutoValidador Pro es un <b>verificador de aportes en ARCA</b>: chequea los aportes de cada
+            CUIL solo, sin captcha ni tipeo, y escribe los resultados en una planilla de Google Sheets
+            que te dejamos armada.
           </p>
           <div class="acciones">
             <a class="btn btn-1" href="#descargar">Probar 20 casos gratis</a>
@@ -558,13 +558,13 @@
           <div class="hud-vivo"><i></i>corriendo · tu base</div>
         </div>
         <table class="filas">
-          <thead><tr><th>CUIL</th><th>Aportes · ARCA</th><th class="col-cob">Cobertura · SSSalud</th><th>Estado</th></tr></thead>
+          <thead><tr><th>CUIL</th><th>Aportes · ARCA</th><th>Estado</th></tr></thead>
           <tbody>
-            <tr class="f f1"><td>20-••••••-3</td><td>al día</td><td class="col-cob">activo</td><td class="ok">APTO</td></tr>
-            <tr class="f f2"><td>27-••••••-1</td><td>3 meses sin aportes</td><td class="col-cob ap">no se consulta</td><td class="no">NO APTO</td></tr>
-            <tr class="f f3"><td>23-••••••-8</td><td>al día</td><td class="col-cob">activo</td><td class="ok">APTO</td></tr>
-            <tr class="f f4"><td>24-••••••-5</td><td>al día</td><td class="col-cob">consultando…</td><td class="cur">EN CURSO</td></tr>
-            <tr class="f f5"><td>30-••••••-2</td><td>al día</td><td class="col-cob">baja</td><td class="ok">APTO</td></tr>
+            <tr class="f f1"><td>20-••••••-3</td><td>al día</td><td class="ok">APTO</td></tr>
+            <tr class="f f2"><td>27-••••••-1</td><td>3 meses sin aportes</td><td class="no">NO APTO</td></tr>
+            <tr class="f f3"><td>23-••••••-8</td><td>al día</td><td class="ok">APTO</td></tr>
+            <tr class="f f4"><td>24-••••••-5</td><td>consultando…</td><td class="cur">EN CURSO</td></tr>
+            <tr class="f f5"><td>30-••••••-2</td><td>al día</td><td class="ok">APTO</td></tr>
           </tbody>
         </table>
       </div>
@@ -582,15 +582,15 @@
   <!-- ══ MÉTODO ══ -->
   <section class="banda metodo" id="metodo">
     <div class="wrap">
-      <h2 class="rev">El Método Dos Etapas</h2>
-      <p class="intro rev" data-d="1">Cuatro pasos, en ese orden. ARCA primero, y sólo los casos que esa etapa habilita pasan a la etapa de cobertura.</p>
+      <h2 class="rev">El Método</h2>
+      <p class="intro rev" data-d="1">Cuatro pasos, en ese orden. El sistema consulta los aportes en ARCA y escribe el resultado en tu planilla.</p>
       <div class="pasos mecanismo rev" data-d="2">
         <div class="paso"><span class="n">01 · ARCA</span><h3>Aportes</h3><p>Estado de los aportes y relación de dependencia de toda la base.</p></div>
-        <div class="paso"><span class="n">02 · Filtro</span><h3>Quedan los habilitados</h3><p>Se identifican los casos que quedan habilitados en la primera etapa.</p></div>
-        <div class="paso"><span class="n">03 · SSSalud</span><h3>Cobertura</h3><p>Cobertura del afiliado sólo para lo que hace falta consultar.</p></div>
+        <div class="paso"><span class="n">02 · Filtro</span><h3>Quedan los habilitados</h3><p>Se identifican los casos que quedan habilitados en la etapa de aportes.</p></div>
+        <div class="paso"><span class="n">03 · Resultado</span><h3>APTO / NO APTO</h3><p>Cada CUIL queda marcado con su estado según sus aportes.</p></div>
         <div class="paso"><span class="n">04 · Sheets</span><h3>Tu planilla</h3><p>Los resultados se escriben directo en tu planilla, listos para usar.</p></div>
       </div>
-      <p class="nota rev" data-d="3">Sólo el chequeo de SSSalud consume cupo: <b>el de aportes no cuesta nada</b>. Y lo que se descarta antes, tampoco.</p>
+      <p class="nota rev" data-d="3">Cada verificación chequea los aportes en ARCA y el resultado queda escrito en tu planilla.</p>
     </div>
   </section>
 
@@ -632,7 +632,7 @@
           <div class="pack-rule"></div>
           <a class="btn btn-2" href="https://wa.me/5491162192904?text=Hola!%20Quiero%20comprar%20el%20pack%20de%201%2E000%20verificaciones%20de%20AutoValidador%20Pro">Comprar</a>
           <ul>
-            <li>Verificación completa: aportes y cobertura</li>
+            <li>Verificación completa: aportes en ARCA</li>
             <li>Tu propia planilla de Google Sheets</li>
             <li>Importador de Excel y planillas listas</li>
             <li>Panel de crédito: ves cuántas te quedan</li>
@@ -649,7 +649,7 @@
           <div class="pack-rule"></div>
           <a class="btn btn-1" href="https://wa.me/5491162192904?text=Hola!%20Quiero%20comprar%20el%20pack%20de%202%2E500%20verificaciones%20de%20AutoValidador%20Pro">Comprar</a>
           <ul>
-            <li>Verificación completa: aportes y cobertura</li>
+            <li>Verificación completa: aportes en ARCA</li>
             <li>Tu propia planilla de Google Sheets</li>
             <li>Importador de Excel y planillas listas</li>
             <li>Panel de crédito: ves cuántas te quedan</li>
@@ -665,7 +665,7 @@
           <div class="pack-rule"></div>
           <a class="btn btn-2" href="https://wa.me/5491162192904?text=Hola!%20Quiero%20comprar%20el%20pack%20de%205%2E000%20verificaciones%20de%20AutoValidador%20Pro">Comprar</a>
           <ul>
-            <li>Verificación completa: aportes y cobertura</li>
+            <li>Verificación completa: aportes en ARCA</li>
             <li>Tu propia planilla de Google Sheets</li>
             <li>Importador de Excel y planillas listas</li>
             <li>Panel de crédito: ves cuántas te quedan</li>
@@ -682,7 +682,7 @@
       <p class="fuente rev" data-d="3">
         Precios finales en pesos, vigentes a octubre de 2026. Emitimos Factura C. Se actualizan
         trimestralmente y el pack ya comprado no cambia de precio. Cada verificación incluye el chequeo
-        en ARCA y, cuando corresponde, el de SSSalud. Una misma clave puede usarse en varios equipos,
+        de aportes en ARCA. Una misma clave puede usarse en varios equipos,
         que comparten ese crédito.
       </p>
     </div>
@@ -724,7 +724,7 @@
       <p class="intro rev" data-d="1">Verificar 10.000 casos, en horas y en pesos, contra lo que cuesta automatizarlo.</p>
       <table class="cuenta rev" data-d="2">
         <tbody>
-          <tr><td>A mano, caso por caso, en ARCA y SSSalud (con captcha)</td><td>167 a 500 horas</td></tr>
+          <tr><td>A mano, caso por caso, en ARCA (con captcha)</td><td>167 a 500 horas</td></tr>
           <tr><td>Un administrativo dedicado a esa tarea</td><td>$737.399 / mes</td></tr>
           <tr><td>Informe comercial del mercado con datos laborales</td><td>$15.000 a $20.800 / consulta</td></tr>
           <tr class="destaca"><td>AutoValidador Pro — pack de 10.000</td><td>$179.990</td></tr>
@@ -739,8 +739,8 @@
       <h2 class="rev">Todo lo demás, en detalle</h2>
       <div class="faq rev" data-d="1">
         <details>
-          <summary>Sólo llega a SSSalud lo que pasó el filtro</summary>
-          <p>El primer chequeo es el de aportes, y no consume cupo. Lo que esa etapa descarta no se consulta en SSSalud: el cupo se gasta únicamente en los casos que pasaron el filtro de aportes.</p>
+          <summary>Qué verifica cada verificación</summary>
+          <p>AutoValidador Pro chequea en ARCA los aportes y la relación de dependencia de cada CUIL de tu base y escribe el resultado en tu planilla de Google Sheets.</p>
         </details>
         <details>
           <summary>Las verificaciones no vencen</summary>
@@ -748,11 +748,11 @@
         </details>
         <details>
           <summary>Cómo se paga y cuándo empieza a funcionar</summary>
-          <p>Comprás un pack, que incluye el sistema, el chequeo de aportes en cada verificación y las verificaciones que elegiste. Empezás a validar el mismo día: instalás, entrás con tu clave y corrés tu base. Cuando el crédito se agota, el sistema se detiene y te avisa; vuelve a funcionar al comprar otro pack.</p>
+          <p>Comprás un pack, que incluye el sistema y las verificaciones que elegiste. Cada verificación consume un cupo y chequea los aportes en ARCA. Empezás a validar el mismo día: instalás, entrás con tu clave y corrés tu base. Cuando el crédito se agota, el sistema se detiene y te avisa; vuelve a funcionar al comprar otro pack.</p>
         </details>
         <details>
           <summary>Actualización de los datos</summary>
-          <p>La información proviene de ARCA y de ANSES y se actualiza según los plazos de publicación de cada organismo. Al momento del chequeo, los datos pueden estar desactualizados. AutoValidador Pro no genera, no modifica ni corrige esos datos.</p>
+          <p>La información proviene de ARCA y se actualiza según los plazos de publicación del organismo. Al momento del chequeo, los datos pueden estar desactualizados. AutoValidador Pro no genera, no modifica ni corrige esos datos.</p>
         </details>
         <details>
           <summary>Implementación y acompañamiento</summary>
@@ -771,7 +771,7 @@
           <h3>Sí, si…</h3>
           <ul>
             <li>Sos <b>broker, asesor o supervisor de obras sociales</b>.</li>
-            <li>Verificás aportes y cobertura de <b>miles de casos por mes</b>.</li>
+            <li>Verificás aportes de <b>miles de casos por mes</b>.</li>
             <li>Hoy lo hacés <b>a mano, de a un caso y con captcha</b>.</li>
             <li>Querés el resultado en <b>tu planilla compartida</b>, no en un sistema nuevo.</li>
           </ul>
@@ -782,7 +782,7 @@
             <li>Necesitás <b>diez o veinte casos sueltos por mes</b>: a mano te sale más barato, y te lo decimos igual.</li>
             <li>Buscás un <b>sistema de gestión médico</b> (turnos, historia clínica, facturación).</li>
             <li>Necesitás <b>situación financiera o scoring</b> de los afiliados.</li>
-            <li>Buscás datos que <b>no estén publicados por ARCA o ANSES</b>.</li>
+            <li>Buscás datos que <b>no estén publicados por ARCA</b>.</li>
           </ul>
         </div>
       </div>
@@ -827,7 +827,7 @@
       </div>
     </div>
     <p class="legal">
-      La información consultada es la publicada por ARCA y por ANSES, y se actualiza según los plazos de
+      La información consultada es la publicada por ARCA, y se actualiza según los plazos de
       cada organismo: puede estar desactualizada al momento del chequeo. AutoValidador Pro no genera, no
       modifica ni corrige esos datos. Las verificaciones de los packs no vencen. Una misma clave puede usarse
       en varios equipos, que comparten ese crédito.
